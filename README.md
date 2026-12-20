@@ -20,13 +20,13 @@ Simulador de vida em terceira pessoa para Android, desenvolvido em Godot 4.
 - Banco da praça para recuperar energia.
 - Casa própria por R$ 1.500, com interior simples e opção de entrar/sair.
 - Pousada com aluguel de quarto por R$ 100 para recuperar energia.
-- Carro estacionado como elemento de cenário.
+- Carro próprio dirigível com controles de toque, direção, ré, câmera e indicador de velocidade.\n- Três veículos de trânsito circulando pela avenida.
 - Cinco moradores com rotas simples de caminhada pelo bairro.\n- Salvamento automático de dinheiro, fome, energia, posição e propriedade da casa a cada 10 segundos e ao fechar o jogo.
 
 ## Próximas etapas
 
 1. Melhorar os moradores com animações e rotinas mais variadas.
-2. Criar veículos dirigíveis e trânsito.
+2. Expandir o trânsito com cruzamentos, semáforos e regras de circulação.
 3. Expandir o salvamento para veículos, inventário e outras evoluções.
 4. Melhorar os modelos 3D e os interiores.
 5. Testar e preparar exportação para Android.
