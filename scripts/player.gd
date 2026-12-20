@@ -2,13 +2,21 @@ extends CharacterBody3D
 
 const SPEED := 5.0
 const JUMP_VELOCITY := 4.5
+const JOYSTICK_SCRIPT = preload("res://scripts/virtual_joystick.gd")
+
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var move_vector := Vector2.ZERO
+var jump_requested := false
 var look_touch_id := -1
 var last_touch_position := Vector2.ZERO
 var camera_pivot: Node3D
 
 func _ready() -> void:
+	_build_character()
+	_build_camera()
+	_build_mobile_controls()
+
+func _build_character() -> void:
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.42
 	capsule.height = 1.8
@@ -16,6 +24,7 @@ func _ready() -> void:
 	visual.mesh = capsule
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color(0.18, 0.34, 0.52)
+	material.roughness = 0.72
 	visual.material_override = material
 	visual.position.y = 0.9
 	add_child(visual)
@@ -28,43 +37,131 @@ func _ready() -> void:
 	collision.position.y = 0.9
 	add_child(collision)
 
+func _build_camera() -> void:
 	camera_pivot = Node3D.new()
 	camera_pivot.position = Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
 	var arm := SpringArm3D.new()
 	arm.spring_length = 6.0
+	arm.margin = 0.15
 	arm.rotation_degrees.x = -12
 	camera_pivot.add_child(arm)
 	var camera := Camera3D.new()
 	camera.current = true
+	camera.fov = 72.0
 	arm.add_child(camera)
+
+func _build_mobile_controls() -> void:
+	var hud := CanvasLayer.new()
+	hud.name = "ControlesMobile"
+	add_child(hud)
+
+	var root := Control.new()
+	root.name = "HUD"
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_PASS
+	hud.add_child(root)
+
+	var joystick := Control.new()
+	joystick.name = "Joystick"
+	joystick.set_script(JOYSTICK_SCRIPT)
+	joystick.anchor_left = 0.0
+	joystick.anchor_top = 1.0
+	joystick.anchor_right = 0.0
+	joystick.anchor_bottom = 1.0
+	joystick.offset_left = 28.0
+	joystick.offset_top = -178.0
+	joystick.offset_right = 178.0
+	joystick.offset_bottom = -28.0
+	joystick.vector_changed.connect(_on_joystick_changed)
+	root.add_child(joystick)
+
+	var jump_button := Button.new()
+	jump_button.name = "Pular"
+	jump_button.text = "PULAR"
+	jump_button.anchor_left = 1.0
+	jump_button.anchor_top = 1.0
+	jump_button.anchor_right = 1.0
+	jump_button.anchor_bottom = 1.0
+	jump_button.offset_left = -158.0
+	jump_button.offset_top = -112.0
+	jump_button.offset_right = -28.0
+	jump_button.offset_bottom = -28.0
+	jump_button.focus_mode = Control.FOCUS_NONE
+	jump_button.add_theme_font_size_override("font_size", 19)
+	jump_button.add_theme_color_override("font_color", Color(1, 1, 1))
+	jump_button.add_theme_stylebox_override("normal", _make_button_style(Color(0.10, 0.38, 0.62, 0.92)))
+	jump_button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.06, 0.25, 0.43, 0.98)))
+	jump_button.add_theme_stylebox_override("hover", _make_button_style(Color(0.14, 0.46, 0.72, 0.96)))
+	jump_button.pressed.connect(_request_jump)
+	root.add_child(jump_button)
+
+	var hint := Label.new()
+	hint.text = "Arraste o lado direito para olhar"
+	hint.anchor_left = 0.5
+	hint.anchor_right = 0.5
+	hint.anchor_top = 1.0
+	hint.anchor_bottom = 1.0
+	hint.offset_left = -150.0
+	hint.offset_right = 150.0
+	hint.offset_top = -38.0
+	hint.offset_bottom = -12.0
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.72))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(hint)
+
+func _make_button_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	style.corner_radius_top_left = 18
+	style.corner_radius_top_right = 18
+	style.corner_radius_bottom_left = 18
+	style.corner_radius_bottom_right = 18
+	style.border_width_left = 1
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
+	style.border_color = Color(0.65, 0.83, 1.0, 0.8)
+	style.content_margin_left = 10
+	style.content_margin_right = 10
+	return style
+
+func _on_joystick_changed(value: Vector2) -> void:
+	move_vector = value
+
+func _request_jump() -> void:
+	jump_requested = true
 
 func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
-	else:
-		if Input.is_action_just_pressed("ui_accept"):
-			velocity.y = JUMP_VELOCITY
+	elif jump_requested or Input.is_action_just_pressed("ui_accept"):
+		velocity.y = JUMP_VELOCITY
+	jump_requested = false
 
 	var input_vector := Vector2.ZERO
 	input_vector.x = Input.get_action_strength("ui_right") - Input.get_action_strength("ui_left")
-	input_vector.y = Input.get_action_strength("ui_down") - Input.get_action_strength("ui_up")
+	input_vector.y = Input.get_action_strength("ui_up") - Input.get_action_strength("ui_down")
 	input_vector += move_vector
 	input_vector = input_vector.limit_length(1.0)
 
 	var basis := camera_pivot.global_transform.basis
 	var forward := -basis.z
 	var right := basis.x
-	var direction := (right * input_vector.x + forward * -input_vector.y)
-	direction.y = 0
+	var direction := right * input_vector.x + forward * input_vector.y
+	direction.y = 0.0
 	direction = direction.normalized()
+
 	if direction.length() > 0.01:
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
 		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED * 5.0 * delta)
-		velocity.z = move_toward(velocity.z, 0, SPEED * 5.0 * delta)
+		velocity.x = move_toward(velocity.x, 0.0, SPEED * 5.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, SPEED * 5.0 * delta)
+
 	move_and_slide()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -75,7 +172,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == look_touch_id:
 			look_touch_id = -1
 	elif event is InputEventScreenDrag and event.index == look_touch_id:
-		var delta := event.position - last_touch_position
+		var drag_delta := event.position - last_touch_position
 		last_touch_position = event.position
-		camera_pivot.rotation.y -= delta.x * 0.006
-		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - delta.y * 0.004, -0.65, 0.25)
+		camera_pivot.rotation.y -= drag_delta.x * 0.006
+		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - drag_delta.y * 0.004, -0.65, 0.25)
