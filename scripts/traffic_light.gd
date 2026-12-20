@@ -2,7 +2,6 @@ extends Node3D
 
 @export var green_duration := 12.0
 @export var yellow_duration := 3.0
-@export var red_duration := 12.0
 var phase_time := 0.0
 var phase := 0
 var forward_go := true
