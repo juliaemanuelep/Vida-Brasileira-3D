@@ -6,7 +6,6 @@ extends Node3D
 @export var end_z := 44.0
 @export var travel_direction := 1.0
 @export var car_color := Color(0.72, 0.18, 0.12)
-var direction := 1.0
 
 func _ready() -> void:
 	_build_visual()
@@ -33,7 +32,7 @@ func _build_visual() -> void:
 	cabin.material_override = glass
 	add_child(cabin)
 
-	var collision := StaticBody3D.new()
+	var collision := AnimatableBody3D.new()
 	var shape_node := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.8, 1.3, 3.6)
