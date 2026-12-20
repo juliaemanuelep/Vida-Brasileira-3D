@@ -2,6 +2,8 @@ extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const RESIDENT_SCRIPT = preload("res://scripts/resident.gd")
+const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
+const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -52,6 +54,7 @@ func _build_city() -> void:
 	_add_delivery_point()
 	_add_rental_room()
 	_add_parked_car()
+	_add_traffic()
 	_add_residents()
 
 func _add_food_stall() -> void:
@@ -73,11 +76,29 @@ func _add_rental_room() -> void:
 	_add_box("Placa pousada", Vector3(15.5, 2.5, -28.6), Vector3(2.0, 0.55, 0.12), Color(0.12, 0.32, 0.48), false)
 
 func _add_parked_car() -> void:
-	_add_box("Carroceria carro", Vector3(-3.2, 0.75, 5.0), Vector3(2.0, 0.9, 4.2), Color(0.12, 0.28, 0.48), true)
-	_add_box("Teto carro", Vector3(-3.2, 1.45, 5.0), Vector3(1.65, 0.55, 2.1), Color(0.16, 0.34, 0.52), false)
-	for side in [-1.0, 1.0]:
-		_add_box("Roda carro", Vector3(-3.2 + side * 1.0, 0.42, 3.7), Vector3(0.18, 0.55, 0.8), Color(0.035, 0.035, 0.04), false)
-		_add_box("Roda carro", Vector3(-3.2 + side * 1.0, 0.42, 6.3), Vector3(0.18, 0.55, 0.8), Color(0.035, 0.035, 0.04), false)
+	var car := CharacterBody3D.new()
+	car.name = "CarroDirigivel"
+	car.set_script(VEHICLE_SCRIPT)
+	car.position = Vector3(-3.2, 0.0, 5.0)
+	add_child(car)
+
+func _add_traffic() -> void:
+	var colors := [Color(0.72, 0.18, 0.12), Color(0.78, 0.76, 0.65), Color(0.12, 0.36, 0.58)]
+	for i in range(3):
+		var traffic_car := Node3D.new()
+		traffic_car.name = "CarroTransito_%d" % i
+		traffic_car.set_script(TRAFFIC_SCRIPT)
+		traffic_car.set("speed", 3.5 + float(i) * 0.8)
+		traffic_car.set("lane_x", -2.8 if i % 2 == 0 else 2.8)
+		traffic_car.set("start_z", -43.0 - float(i) * 18.0)
+		traffic_car.set("end_z", 43.0)
+		traffic_car.set("car_color", colors[i])
+		traffic_car.position = Vector3(-2.8 if i % 2 == 0 else 2.8, 0.0, -43.0 - float(i) * 18.0)
+		if i % 2 == 1:
+			traffic_car.set("speed", 3.0 + float(i) * 0.5)
+			traffic_car.set("start_z", 43.0)
+			traffic_car.set("end_z", -43.0)
+		add_child(traffic_car)
 
 func _add_residents() -> void:
 	for i in range(5):
