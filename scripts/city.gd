@@ -46,6 +46,17 @@ func _build_city() -> void:
 	_add_box("Praca", Vector3(0, 0.03, -48), Vector3(25, 0.2, 18), Color(0.28, 0.42, 0.27), true)
 	_add_box("Ponto de onibus", Vector3(-5.5, 1.3, -43), Vector3(0.15, 2.6, 5), Color(0.18, 0.30, 0.38), false)
 	_add_workplace()
+	_add_food_stall()
+	_add_rest_area()
+
+func _add_food_stall() -> void:
+	_add_box("Barraca de comida", Vector3(8.2, 1.0, 12.0), Vector3(2.4, 2.0, 2.4), Color(0.66, 0.30, 0.16), true)
+	_add_box("Balcao da comida", Vector3(6.8, 0.75, 12.0), Vector3(0.35, 0.9, 2.0), Color(0.38, 0.22, 0.13), false)
+	_add_box("Cobertura da barraca", Vector3(8.2, 2.15, 12.0), Vector3(3.0, 0.18, 3.0), Color(0.78, 0.68, 0.34), false)
+
+func _add_rest_area() -> void:
+	_add_box("Banco da praca", Vector3(0.0, 0.55, -43.0), Vector3(2.4, 0.18, 0.65), Color(0.36, 0.20, 0.12), false)
+	_add_box("Encosto do banco", Vector3(0.0, 0.95, -43.28), Vector3(2.4, 0.7, 0.16), Color(0.36, 0.20, 0.12), false)
 
 func _add_workplace() -> void:
 	_add_box("Quiosque de empregos", Vector3(9.1, 1.0, -8.0), Vector3(2.2, 2.0, 2.2), Color(0.16, 0.30, 0.38), true)
