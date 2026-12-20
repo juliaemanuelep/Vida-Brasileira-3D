@@ -99,6 +99,7 @@ func _add_traffic() -> void:
 			traffic_car.set("start_z", 43.0)
 			traffic_car.set("end_z", -43.0)
 			traffic_car.set("travel_direction", -1.0)
+			traffic_car.rotation.y = PI
 		add_child(traffic_car)
 
 func _add_residents() -> void:
