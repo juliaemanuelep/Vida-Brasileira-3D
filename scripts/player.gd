@@ -73,7 +73,7 @@ func _build_mobile_controls() -> void:
 	joystick.offset_top = -178.0
 	joystick.offset_right = 178.0
 	joystick.offset_bottom = -28.0
-	joystick.vector_changed.connect(_on_joystick_changed)
+	joystick.connect("vector_changed", Callable(self, "_on_joystick_changed"))
 	root.add_child(joystick)
 
 	var jump_button := Button.new()
