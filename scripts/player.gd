@@ -21,6 +21,14 @@ var status_label: Label
 var hud_root: Control
 var work_position := Vector3(7.8, 0.0, -8.0)
 var work_cooldown := 0.0
+var home_owned := false
+var interaction_button: Button
+var interaction_kind := ""
+var food_position := Vector3(6.2, 0.0, 12.0)
+var rest_position := Vector3(0.0, 0.0, -43.0)
+var home_position := Vector3(-15.5, 0.0, -30.0)
+const FOOD_COST := 15
+const HOME_COST := 1500
 
 func _ready() -> void:
 	_build_character()
@@ -180,6 +188,23 @@ func _build_life_hud() -> void:
 	work_button.pressed.connect(_work)
 	hud_root.add_child(work_button)
 
+	interaction_button = Button.new()
+	interaction_button.text = "INTERAGIR"
+	interaction_button.visible = false
+	interaction_button.anchor_left = 0.5
+	interaction_button.anchor_right = 0.5
+	interaction_button.anchor_top = 1.0
+	interaction_button.anchor_bottom = 1.0
+	interaction_button.offset_left = -115
+	interaction_button.offset_right = 115
+	interaction_button.offset_top = -165
+	interaction_button.offset_bottom = -115
+	interaction_button.focus_mode = Control.FOCUS_NONE
+	interaction_button.add_theme_stylebox_override("normal", _make_button_style(Color(0.12, 0.34, 0.52, 0.96)))
+	interaction_button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.07, 0.23, 0.38, 1.0)))
+	interaction_button.pressed.connect(_interact)
+	hud_root.add_child(interaction_button)
+
 func _make_stat_bar() -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.custom_minimum_size = Vector2(205, 13)
@@ -217,6 +242,60 @@ func _update_life_hud() -> void:
 	hunger_bar.value = hunger
 	energy_bar.value = energy
 
+func _interact() -> void:
+	match interaction_kind:
+		"food":
+			if money < FOOD_COST:
+				status_label.text = "Você precisa de R$ 15 para comprar uma refeição."
+				return
+			if hunger >= 95.0:
+				status_label.text = "Você não está com fome agora."
+				return
+			money -= FOOD_COST
+			hunger = minf(100.0, hunger + 45.0)
+			status_label.text = "Você comeu uma refeição. -R$ 15,00."
+		"rest":
+			energy = minf(100.0, energy + 35.0)
+			status_label.text = "Você descansou um pouco no banco."
+		"home":
+			if not home_owned:
+				if money < HOME_COST:
+					status_label.text = "A casa custa R$ 1.500. Continue trabalhando."
+					return
+				money -= HOME_COST
+				home_owned = true
+				status_label.text = "Casa comprada! Agora você tem um lar."
+			else:
+				energy = 100.0
+				hunger = maxf(0.0, hunger - 8.0)
+				status_label.text = "Você dormiu em casa e recuperou as energias."
+	_update_life_hud()
+
+func _update_interaction() -> void:
+	var nearest := ""
+	var nearest_distance := 99999.0
+	var distance_food := global_position.distance_to(food_position)
+	var distance_rest := global_position.distance_to(rest_position)
+	var distance_home := global_position.distance_to(home_position)
+	if distance_food < 4.0 and distance_food < nearest_distance:
+		nearest = "food"
+		nearest_distance = distance_food
+	if distance_rest < 4.0 and distance_rest < nearest_distance:
+		nearest = "rest"
+		nearest_distance = distance_rest
+	if distance_home < 4.5 and distance_home < nearest_distance:
+		nearest = "home"
+		nearest_distance = distance_home
+	interaction_kind = nearest
+	interaction_button.visible = nearest != ""
+	match nearest:
+		"food":
+			interaction_button.text = "COMPRAR COMIDA  -R$ 15"
+		"rest":
+			interaction_button.text = "DESCANSAR"
+		"home":
+			interaction_button.text = "ENTRAR E DORMIR" if home_owned else "COMPRAR CASA  -R$ 1.500"
+
 func _make_button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
@@ -250,7 +329,8 @@ func _physics_process(delta: float) -> void:
 			work_button.text = "AGUARDE %.0f s" % work_cooldown
 		elif near_work:
 			work_button.text = "TRABALHAR  +R$ 60"
-		_update_life_hud()
+	_update_interaction()
+	_update_life_hud()
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif jump_requested or Input.is_action_just_pressed("ui_accept"):
