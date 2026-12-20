@@ -187,7 +187,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == look_touch_id:
 			look_touch_id = -1
 	elif event is InputEventScreenDrag and event.index == look_touch_id:
-		var drag_delta := event.position - last_touch_position
+		var drag_delta: Vector2 = event.position - last_touch_position
 		last_touch_position = event.position
 		camera_pivot.rotation.y -= drag_delta.x * 0.006
 		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - drag_delta.y * 0.004, -0.55, 0.15)
