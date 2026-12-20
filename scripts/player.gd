@@ -363,7 +363,7 @@ func _update_interaction() -> void:
 	var distance_rest := global_position.distance_to(rest_position)
 	var distance_home := global_position.distance_to(home_position)
 	var distance_rental := global_position.distance_to(rental_position)
-	var distance_delivery := global_position.distance_to(delivery_position)
+
 	if distance_food < 4.0 and distance_food < nearest_distance:
 		nearest = "food"
 		nearest_distance = distance_food
@@ -376,9 +376,7 @@ func _update_interaction() -> void:
 	if distance_rental < 4.0 and distance_rental < nearest_distance:
 		nearest = "rent"
 		nearest_distance = distance_rental
-	if distance_delivery < 4.0 and distance_delivery < nearest_distance:
-		nearest = "delivery"
-		nearest_distance = distance_delivery
+
 	interaction_kind = nearest
 	interaction_button.visible = nearest != ""
 	match nearest:
@@ -390,8 +388,7 @@ func _update_interaction() -> void:
 			interaction_button.text = "ENTRAR EM CASA" if home_owned else "COMPRAR CASA  -R$ 1.500"
 		"rent":
 			interaction_button.text = "ALUGAR QUARTO  -R$ 100"
-		"delivery":
-			interaction_button.text = "FAZER ENTREGA  +R$ 90"
+
 
 func _make_button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
