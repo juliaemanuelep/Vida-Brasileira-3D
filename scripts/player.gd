@@ -24,6 +24,7 @@ var work_cooldown := 0.0
 var home_owned := false
 var interaction_button: Button
 var interaction_kind := ""
+var vehicle_nearby: Node3D
 var food_position := Vector3(6.2, 0.0, 12.0)
 var rest_position := Vector3(0.0, 0.0, -43.0)
 var home_position := Vector3(-15.5, 0.0, -30.0)
@@ -320,6 +321,10 @@ func _interact() -> void:
 		"exit":
 			_leave_home()
 			return
+		"vehicle":
+			if is_instance_valid(vehicle_nearby) and vehicle_nearby.has_method("enter_vehicle"):
+				vehicle_nearby.enter_vehicle(self)
+			return
 		"delivery":
 			_work()
 			return
@@ -370,7 +375,15 @@ func _update_interaction() -> void:
 	var distance_rest := global_position.distance_to(rest_position)
 	var distance_home := global_position.distance_to(home_position)
 	var distance_rental := global_position.distance_to(rental_position)
+	vehicle_nearby = null
+	for candidate in get_tree().get_nodes_in_group("drivable_vehicle"):
+		if candidate is Node3D and global_position.distance_to(candidate.global_position) < 4.5:
+			vehicle_nearby = candidate
+			break
 
+	if is_instance_valid(vehicle_nearby):
+		nearest = "vehicle"
+		nearest_distance = global_position.distance_to(vehicle_nearby.global_position)
 	if distance_food < 4.0 and distance_food < nearest_distance:
 		nearest = "food"
 		nearest_distance = distance_food
@@ -387,6 +400,8 @@ func _update_interaction() -> void:
 	interaction_kind = nearest
 	interaction_button.visible = nearest != ""
 	match nearest:
+		"vehicle":
+			interaction_button.text = "DIRIGIR CARRO"
 		"food":
 			interaction_button.text = "COMPRAR COMIDA  -R$ 15"
 		"rest":
