@@ -37,6 +37,8 @@ const FOOD_COST := 15
 const HOME_COST := 1500
 const RENT_COST := 100
 const DELIVERY_PAY := 90
+const SAVE_PATH := "user://vida_brasileira_save.cfg"
+var save_timer := 0.0
 
 func _ready() -> void:
 	_build_character()
@@ -44,6 +46,7 @@ func _ready() -> void:
 	_build_mobile_controls()
 	_build_life_hud()
 	_build_home_interior()
+	_load_game()
 
 func _build_character() -> void:
 	var capsule := CapsuleMesh.new()
@@ -256,6 +259,7 @@ func _work() -> void:
 	energy = maxf(0.0, energy - 18.0)
 	hunger = maxf(0.0, hunger - 10.0)
 	_update_life_hud()
+	_save_game()
 
 func _build_home_interior() -> void:
 	home_interior_root = Node3D.new()
@@ -297,12 +301,14 @@ func _enter_home() -> void:
 	home_interior_root.visible = true
 	global_position = Vector3(45.0, 1.2, 41.0)
 	status_label.text = "Você entrou na sua casa. Toque em SAIR para voltar."
+	_save_game()
 
 func _leave_home() -> void:
 	inside_home = false
 	home_interior_root.visible = false
 	global_position = home_position + Vector3(0, 1.2, 2.0)
 	status_label.text = "Você saiu de casa."
+	_save_game()
 
 func _update_life_hud() -> void:
 	money_label.text = "DINHEIRO  R$ %d,00" % money
@@ -349,6 +355,7 @@ func _interact() -> void:
 				_enter_home()
 				return
 	_update_life_hud()
+	_save_game()
 
 func _update_interaction() -> void:
 	if inside_home:
@@ -413,6 +420,10 @@ func _request_jump() -> void:
 	jump_requested = true
 
 func _physics_process(delta: float) -> void:
+	save_timer += delta
+	if save_timer >= 10.0:
+		save_timer = 0.0
+		_save_game()
 	work_cooldown = maxf(0.0, work_cooldown - delta)
 	second_job_cooldown = maxf(0.0, second_job_cooldown - delta)
 	hunger = maxf(0.0, hunger - delta * 0.10)
@@ -471,3 +482,39 @@ func _unhandled_input(event: InputEvent) -> void:
 		last_touch_position = event.position
 		camera_pivot.rotation.y -= drag_delta.x * 0.006
 		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - drag_delta.y * 0.004, -0.65, 0.25)
+
+func _save_game() -> void:
+	var save := ConfigFile.new()
+	save.set_value("player", "money", money)
+	save.set_value("player", "hunger", hunger)
+	save.set_value("player", "energy", energy)
+	save.set_value("player", "home_owned", home_owned)
+	save.set_value("player", "position", global_position)
+	save.set_value("player", "inside_home", inside_home)
+	var result := save.save(SAVE_PATH)
+	if result != OK:
+		push_warning("Não foi possível salvar o progresso: %s" % error_string(result))
+
+func _load_game() -> void:
+	var save := ConfigFile.new()
+	var result := save.load(SAVE_PATH)
+	if result != OK:
+		_update_life_hud()
+		return
+	money = int(save.get_value("player", "money", 0))
+	hunger = clampf(float(save.get_value("player", "hunger", 100.0)), 0.0, 100.0)
+	energy = clampf(float(save.get_value("player", "energy", 100.0)), 0.0, 100.0)
+	home_owned = bool(save.get_value("player", "home_owned", false))
+	global_position = save.get_value("player", "position", Vector3(0, 1.2, 12))
+	inside_home = bool(save.get_value("player", "inside_home", false)) and home_owned
+	home_interior_root.visible = inside_home
+	if inside_home:
+		interaction_kind = "exit"
+		interaction_button.visible = true
+		interaction_button.text = "SAIR DE CASA"
+	_update_life_hud()
+	status_label.text = "Progresso carregado automaticamente."
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_game()
