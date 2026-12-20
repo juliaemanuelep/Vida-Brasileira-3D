@@ -27,14 +27,23 @@ var interaction_kind := ""
 var food_position := Vector3(6.2, 0.0, 12.0)
 var rest_position := Vector3(0.0, 0.0, -43.0)
 var home_position := Vector3(-15.5, 0.0, -30.0)
+var rental_position := Vector3(15.5, 0.0, -25.0)
+var delivery_position := Vector3(-7.8, 0.0, -8.0)
+var inside_home := false
+var home_interior_root: Node3D
+var second_job_cooldown := 0.0
+var current_work_type := "kiosk"
 const FOOD_COST := 15
 const HOME_COST := 1500
+const RENT_COST := 100
+const DELIVERY_PAY := 90
 
 func _ready() -> void:
 	_build_character()
 	_build_camera()
 	_build_mobile_controls()
 	_build_life_hud()
+	_build_home_interior()
 
 func _build_character() -> void:
 	var capsule := CapsuleMesh.new()
@@ -227,15 +236,73 @@ func _make_panel_style() -> StyleBoxFlat:
 	return style
 
 func _work() -> void:
-	if work_cooldown > 0.0 or energy < 15.0:
+	if energy < 15.0:
 		status_label.text = "Você precisa descansar antes de trabalhar novamente."
 		return
-	money += 60
+	if current_work_type == "delivery":
+		if second_job_cooldown > 0.0:
+			status_label.text = "Aguarde para aceitar outra entrega."
+			return
+		money += DELIVERY_PAY
+		second_job_cooldown = 12.0
+		status_label.text = "Entrega concluída: você recebeu R$ 90,00."
+	else:
+		if work_cooldown > 0.0:
+			status_label.text = "Aguarde para trabalhar novamente."
+			return
+		money += 60
+		work_cooldown = 8.0
+		status_label.text = "Turno concluído: você recebeu R$ 60,00."
 	energy = maxf(0.0, energy - 18.0)
 	hunger = maxf(0.0, hunger - 10.0)
-	work_cooldown = 8.0
-	status_label.text = "Trabalho concluído: você recebeu R$ 60,00."
 	_update_life_hud()
+
+func _build_home_interior() -> void:
+	home_interior_root = Node3D.new()
+	home_interior_root.name = "InteriorDaCasa"
+	home_interior_root.position = Vector3(45.0, 0.0, 45.0)
+	get_tree().current_scene.add_child(home_interior_root)
+	_add_interior_box("Piso", Vector3(0, -0.15, 0), Vector3(10, 0.3, 10), Color(0.48, 0.39, 0.30), true)
+	_add_interior_box("Parede fundo", Vector3(0, 1.5, -5), Vector3(10, 3, 0.25), Color(0.78, 0.74, 0.66), true)
+	_add_interior_box("Parede esquerda", Vector3(-5, 1.5, 0), Vector3(0.25, 3, 10), Color(0.78, 0.74, 0.66), true)
+	_add_interior_box("Parede direita", Vector3(5, 1.5, 0), Vector3(0.25, 3, 10), Color(0.78, 0.74, 0.66), true)
+	_add_interior_box("Parede frente", Vector3(0, 1.5, 5), Vector3(10, 3, 0.25), Color(0.78, 0.74, 0.66), true)
+	_add_interior_box("Cama", Vector3(-2.5, 0.45, -2.0), Vector3(2.5, 0.55, 3.5), Color(0.25, 0.38, 0.55), false)
+	_add_interior_box("Mesa", Vector3(2.5, 0.8, -1.5), Vector3(2.0, 0.12, 1.2), Color(0.34, 0.20, 0.12), false)
+	_add_interior_box("Armario", Vector3(3.8, 1.2, 3.5), Vector3(1.5, 2.4, 0.8), Color(0.38, 0.25, 0.16), false)
+	home_interior_root.visible = false
+
+func _add_interior_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, collision: bool) -> void:
+	var holder: Node3D = StaticBody3D.new() if collision else Node3D.new()
+	holder.name = label
+	holder.position = pos
+	var mesh := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = dimensions
+	mesh.mesh = box
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	mesh.material_override = material
+	holder.add_child(mesh)
+	if collision:
+		var shape_node := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		shape_node.shape = shape
+		holder.add_child(shape_node)
+	home_interior_root.add_child(holder)
+
+func _enter_home() -> void:
+	inside_home = true
+	home_interior_root.visible = true
+	global_position = Vector3(45.0, 1.2, 41.0)
+	status_label.text = "Você entrou na sua casa. Toque em SAIR para voltar."
+
+func _leave_home() -> void:
+	inside_home = false
+	home_interior_root.visible = false
+	global_position = home_position + Vector3(0, 1.2, 2.0)
+	status_label.text = "Você saiu de casa."
 
 func _update_life_hud() -> void:
 	money_label.text = "DINHEIRO  R$ %d,00" % money
@@ -244,6 +311,19 @@ func _update_life_hud() -> void:
 
 func _interact() -> void:
 	match interaction_kind:
+		"exit":
+			_leave_home()
+			return
+		"delivery":
+			_work()
+			return
+		"rent":
+			if money < RENT_COST:
+				status_label.text = "Você precisa de R$ 100 para alugar um quarto."
+				return
+			money -= RENT_COST
+			energy = 100.0
+			status_label.text = "Você alugou um quarto e descansou. -R$ 100,00."
 		"food":
 			if money < FOOD_COST:
 				status_label.text = "Você precisa de R$ 15 para comprar uma refeição."
@@ -264,19 +344,26 @@ func _interact() -> void:
 					return
 				money -= HOME_COST
 				home_owned = true
-				status_label.text = "Casa comprada! Agora você tem um lar."
+				status_label.text = "Casa comprada! Agora você tem um lar. Toque novamente para entrar."
 			else:
-				energy = 100.0
-				hunger = maxf(0.0, hunger - 8.0)
-				status_label.text = "Você dormiu em casa e recuperou as energias."
+				_enter_home()
+				return
 	_update_life_hud()
 
 func _update_interaction() -> void:
+	if inside_home:
+		interaction_kind = "exit"
+		interaction_button.visible = true
+		interaction_button.text = "SAIR DE CASA"
+		work_button.visible = false
+		return
 	var nearest := ""
 	var nearest_distance := 99999.0
 	var distance_food := global_position.distance_to(food_position)
 	var distance_rest := global_position.distance_to(rest_position)
 	var distance_home := global_position.distance_to(home_position)
+	var distance_rental := global_position.distance_to(rental_position)
+	var distance_delivery := global_position.distance_to(delivery_position)
 	if distance_food < 4.0 and distance_food < nearest_distance:
 		nearest = "food"
 		nearest_distance = distance_food
@@ -286,6 +373,12 @@ func _update_interaction() -> void:
 	if distance_home < 4.5 and distance_home < nearest_distance:
 		nearest = "home"
 		nearest_distance = distance_home
+	if distance_rental < 4.0 and distance_rental < nearest_distance:
+		nearest = "rent"
+		nearest_distance = distance_rental
+	if distance_delivery < 4.0 and distance_delivery < nearest_distance:
+		nearest = "delivery"
+		nearest_distance = distance_delivery
 	interaction_kind = nearest
 	interaction_button.visible = nearest != ""
 	match nearest:
@@ -294,7 +387,11 @@ func _update_interaction() -> void:
 		"rest":
 			interaction_button.text = "DESCANSAR"
 		"home":
-			interaction_button.text = "ENTRAR E DORMIR" if home_owned else "COMPRAR CASA  -R$ 1.500"
+			interaction_button.text = "ENTRAR EM CASA" if home_owned else "COMPRAR CASA  -R$ 1.500"
+		"rent":
+			interaction_button.text = "ALUGAR QUARTO  -R$ 100"
+		"delivery":
+			interaction_button.text = "FAZER ENTREGA  +R$ 90"
 
 func _make_button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -320,15 +417,20 @@ func _request_jump() -> void:
 
 func _physics_process(delta: float) -> void:
 	work_cooldown = maxf(0.0, work_cooldown - delta)
+	second_job_cooldown = maxf(0.0, second_job_cooldown - delta)
 	hunger = maxf(0.0, hunger - delta * 0.10)
 	energy = maxf(0.0, energy - delta * 0.035)
 	if is_instance_valid(work_button):
 		var near_work := global_position.distance_to(work_position) < 4.0
+		var near_delivery := global_position.distance_to(delivery_position) < 4.0
 		work_button.visible = near_work
-		if near_work and work_cooldown > 0.0:
-			work_button.text = "AGUARDE %.0f s" % work_cooldown
-		elif near_work:
-			work_button.text = "TRABALHAR  +R$ 60"
+		if near_work:
+			current_work_type = "kiosk"
+			work_button.text = "AGUARDE %.0f s" % work_cooldown if work_cooldown > 0.0 else "TRABALHAR  +R$ 60"
+		elif near_delivery:
+			current_work_type = "delivery"
+			work_button.visible = true
+			work_button.text = "AGUARDE %.0f s" % second_job_cooldown if second_job_cooldown > 0.0 else "FAZER ENTREGA  +R$ 90"
 	_update_interaction()
 	_update_life_hud()
 	if not is_on_floor():
