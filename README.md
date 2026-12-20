@@ -4,28 +4,32 @@ Simulador de vida em terceira pessoa para Android, desenvolvido em Godot 4.
 
 ## Conceito
 
-- Cidade brasileira fictícia com ruas, calçadas, casas e praça.
+- Cidade brasileira fictícia.
 - Personagem controlado por joystick virtual e câmera por toque.
 - Progressão começando sem dinheiro e sem moradia.
-- Mecânicas de dinheiro, fome, energia, trabalho, alimentação, descanso e moradia.
+- Dinheiro, fome, energia, trabalho, alimentação e moradia.
 
 ## Protótipo implementado
 
-- Cena inicial com bairro 3D e iluminação.
-- Personagem com câmera em terceira pessoa.
-- Joystick virtual, botão de pulo e controle de câmera por toque.
-- HUD com saldo, fome e energia.
-- Ponto de trabalho: cada turno concede R$ 60 e consome energia e fome.
-- Barraca de comida: refeição custa R$ 15 e recupera fome.
-- Banco na praça: permite recuperar parte da energia.
-- Casa disponível para compra por R$ 1.500; depois da compra, o personagem pode dormir nela para recuperar energia.
+- Bairro 3D com ruas, calçadas, casas, praça e iluminação.
+- Personagem em terceira pessoa com controles de toque.
+- HUD de dinheiro, fome e energia.
+- Trabalho no quiosque: R$ 60 por turno.
+- Trabalho de entregas: R$ 90 por serviço.
+- Barraca de comida: refeição por R$ 15.
+- Banco da praça para recuperar energia.
+- Casa própria por R$ 1.500, com interior simples e opção de entrar/sair.
+- Pousada com aluguel de quarto por R$ 100 para recuperar energia.
+- Carro estacionado como elemento de cenário.
+- Cinco moradores posicionados pelo bairro.
 
 ## Próximas etapas
 
-1. Criar sistema de aluguel, interiores e mais opções de moradia.
-2. Melhorar modelos 3D, animações, veículos e habitantes.
-3. Adicionar salvamento de progresso.
-4. Testar e preparar exportação para Android.
+1. Criar personagens com animações e rotinas de movimento.
+2. Criar veículos dirigíveis e trânsito.
+3. Adicionar salvamento do dinheiro, moradia e progresso.
+4. Melhorar os modelos 3D e os interiores.
+5. Testar e preparar exportação para Android.
 
 ## Requisitos
 
