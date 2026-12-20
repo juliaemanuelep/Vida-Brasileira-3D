@@ -48,6 +48,10 @@ func _build_city() -> void:
 	_add_workplace()
 	_add_food_stall()
 	_add_rest_area()
+	_add_delivery_point()
+	_add_rental_room()
+	_add_parked_car()
+	_add_residents()
 
 func _add_food_stall() -> void:
 	_add_box("Barraca de comida", Vector3(8.2, 1.0, 12.0), Vector3(2.4, 2.0, 2.4), Color(0.66, 0.30, 0.16), true)
@@ -57,6 +61,46 @@ func _add_food_stall() -> void:
 func _add_rest_area() -> void:
 	_add_box("Banco da praca", Vector3(0.0, 0.55, -43.0), Vector3(2.4, 0.18, 0.65), Color(0.36, 0.20, 0.12), false)
 	_add_box("Encosto do banco", Vector3(0.0, 0.95, -43.28), Vector3(2.4, 0.7, 0.16), Color(0.36, 0.20, 0.12), false)
+
+func _add_delivery_point() -> void:
+	_add_box("Ponto de entregas", Vector3(-9.1, 1.0, -8.0), Vector3(2.2, 2.0, 2.2), Color(0.28, 0.36, 0.20), true)
+	_add_box("Balcao entregas", Vector3(-7.9, 0.8, -8.0), Vector3(0.35, 0.9, 2.0), Color(0.40, 0.25, 0.14), false)
+
+func _add_rental_room() -> void:
+	_add_box("Pousada", Vector3(15.5, 1.5, -25.0), Vector3(6.5, 3.0, 7.0), Color(0.67, 0.58, 0.44), true)
+	_add_box("Porta pousada", Vector3(15.5, 1.0, -21.4), Vector3(1.0, 2.0, 0.12), Color(0.22, 0.13, 0.08), false)
+	_add_box("Placa pousada", Vector3(15.5, 2.5, -28.6), Vector3(2.0, 0.55, 0.12), Color(0.12, 0.32, 0.48), false)
+
+func _add_parked_car() -> void:
+	_add_box("Carroceria carro", Vector3(-3.2, 0.75, 5.0), Vector3(2.0, 0.9, 4.2), Color(0.12, 0.28, 0.48), true)
+	_add_box("Teto carro", Vector3(-3.2, 1.45, 5.0), Vector3(1.65, 0.55, 2.1), Color(0.16, 0.34, 0.52), false)
+	for side in [-1.0, 1.0]:
+		_add_box("Roda carro", Vector3(-3.2 + side * 1.0, 0.42, 3.7), Vector3(0.18, 0.55, 0.8), Color(0.035, 0.035, 0.04), false)
+		_add_box("Roda carro", Vector3(-3.2 + side * 1.0, 0.42, 6.3), Vector3(0.18, 0.55, 0.8), Color(0.035, 0.035, 0.04), false)
+
+func _add_residents() -> void:
+	for i in range(5):
+		var resident := CharacterBody3D.new()
+		resident.name = "Morador_%d" % i
+		resident.position = Vector3(-5.0 + float(i) * 2.5, 0.0, -34.0 + float(i % 2) * 5.0)
+		var body_mesh := MeshInstance3D.new()
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.32
+		capsule.height = 1.55
+		body_mesh.mesh = capsule
+		var material := StandardMaterial3D.new()
+		material.albedo_color = [Color(0.48, 0.25, 0.18), Color(0.20, 0.38, 0.48), Color(0.35, 0.42, 0.22)][i % 3]
+		body_mesh.material_override = material
+		body_mesh.position.y = 0.78
+		resident.add_child(body_mesh)
+		var collision := CollisionShape3D.new()
+		var shape := CapsuleShape3D.new()
+		shape.radius = 0.32
+		shape.height = 1.55
+		collision.shape = shape
+		collision.position.y = 0.78
+		resident.add_child(collision)
+		add_child(resident)
 
 func _add_workplace() -> void:
 	_add_box("Quiosque de empregos", Vector3(9.1, 1.0, -8.0), Vector3(2.2, 2.0, 2.2), Color(0.16, 0.30, 0.38), true)
