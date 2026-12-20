@@ -6,6 +6,9 @@ extends Node3D
 @export var end_z := 44.0
 @export var travel_direction := 1.0
 @export var car_color := Color(0.72, 0.18, 0.12)
+@export var signal_controller: Node
+@export var stop_line_z := 0.0
+@export var stop_distance := 8.0
 
 func _ready() -> void:
 	_build_visual()
@@ -42,7 +45,14 @@ func _build_visual() -> void:
 	add_child(collision)
 
 func _process(delta: float) -> void:
-	position.z += speed * travel_direction * delta
+	var allowed := true
+	if is_instance_valid(signal_controller):
+		if travel_direction > 0.0 and position.z < stop_line_z and position.z > stop_line_z - stop_distance:
+			allowed = bool(signal_controller.get("forward_go"))
+		elif travel_direction < 0.0 and position.z > stop_line_z and position.z < stop_line_z + stop_distance:
+			allowed = bool(signal_controller.get("reverse_go"))
+	if allowed:
+		position.z += speed * travel_direction * delta
 	if travel_direction > 0.0 and position.z > end_z:
 		position.z = start_z
 	elif travel_direction < 0.0 and position.z < end_z:
