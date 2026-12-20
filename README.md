@@ -7,7 +7,7 @@ Simulador de vida em terceira pessoa para Android, desenvolvido em Godot 4.
 - Cidade brasileira fictícia com ruas, calçadas, casas e praça.
 - Personagem controlado por joystick virtual e câmera por toque.
 - Progressão começando sem dinheiro e sem moradia.
-- Mecânicas iniciais de dinheiro, fome, energia e trabalho.
+- Mecânicas de dinheiro, fome, energia, trabalho, alimentação, descanso e moradia.
 
 ## Protótipo implementado
 
@@ -15,16 +15,17 @@ Simulador de vida em terceira pessoa para Android, desenvolvido em Godot 4.
 - Personagem com câmera em terceira pessoa.
 - Joystick virtual, botão de pulo e controle de câmera por toque.
 - HUD com saldo, fome e energia.
-- Ponto de trabalho no bairro: ao se aproximar, o botão de trabalho aparece.
-- Cada turno de trabalho concede R$ 60 e consome energia e fome.
+- Ponto de trabalho: cada turno concede R$ 60 e consome energia e fome.
+- Barraca de comida: refeição custa R$ 15 e recupera fome.
+- Banco na praça: permite recuperar parte da energia.
+- Casa disponível para compra por R$ 1.500; depois da compra, o personagem pode dormir nela para recuperar energia.
 
 ## Próximas etapas
 
-1. Criar alimentação, descanso e recuperação das necessidades.
-2. Criar sistema de moradia e compra/aluguel.
-3. Melhorar modelos 3D, animações, veículos e habitantes.
-4. Adicionar salvamento de progresso.
-5. Testar e preparar exportação para Android.
+1. Criar sistema de aluguel, interiores e mais opções de moradia.
+2. Melhorar modelos 3D, animações, veículos e habitantes.
+3. Adicionar salvamento de progresso.
+4. Testar e preparar exportação para Android.
 
 ## Requisitos
 
