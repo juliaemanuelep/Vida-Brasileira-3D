@@ -4,6 +4,7 @@ const PLAYER_SCRIPT = preload("res://scripts/player.gd")
 const RESIDENT_SCRIPT = preload("res://scripts/resident.gd")
 const VEHICLE_SCRIPT = preload("res://scripts/vehicle.gd")
 const TRAFFIC_SCRIPT = preload("res://scripts/traffic_car.gd")
+const TRAFFIC_LIGHT_SCRIPT = preload("res://scripts/traffic_light.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -83,6 +84,11 @@ func _add_parked_car() -> void:
 	add_child(car)
 
 func _add_traffic() -> void:
+	var traffic_light := Node3D.new()
+	traffic_light.name = "SemaforoPrincipal"
+	traffic_light.set_script(TRAFFIC_LIGHT_SCRIPT)
+	traffic_light.position = Vector3(5.4, 0.0, 0.0)
+	add_child(traffic_light)
 	var colors := [Color(0.72, 0.18, 0.12), Color(0.78, 0.76, 0.65), Color(0.12, 0.36, 0.58)]
 	for i in range(3):
 		var traffic_car := Node3D.new()
@@ -93,6 +99,8 @@ func _add_traffic() -> void:
 		traffic_car.set("start_z", -43.0 - float(i) * 18.0)
 		traffic_car.set("end_z", 43.0)
 		traffic_car.set("car_color", colors[i])
+		traffic_car.set("signal_controller", traffic_light)
+		traffic_car.set("stop_line_z", 0.0)
 		traffic_car.position = Vector3(-2.8 if i % 2 == 0 else 2.8, 0.0, -43.0 - float(i) * 18.0)
 		if i % 2 == 1:
 			traffic_car.set("speed", 3.0 + float(i) * 0.5)
