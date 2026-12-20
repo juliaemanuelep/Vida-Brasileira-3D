@@ -1,0 +1,82 @@
+extends Node3D
+
+const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+
+func _ready() -> void:
+	_build_environment()
+	_build_city()
+	_build_player()
+
+func _build_environment() -> void:
+	var world := WorldEnvironment.new()
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	var sky := Sky.new()
+	var sky_material := ProceduralSkyMaterial.new()
+	sky_material.sky_top_color = Color(0.20, 0.42, 0.67)
+	sky_material.sky_horizon_color = Color(0.72, 0.79, 0.84)
+	sky_material.ground_bottom_color = Color(0.18, 0.20, 0.19)
+	sky_material.ground_horizon_color = Color(0.55, 0.59, 0.58)
+	sky.sky_material = sky_material
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	world.environment = environment
+	add_child(world)
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-48, -32, 0)
+	sun.light_energy = 1.15
+	add_child(sun)
+
+func _build_city() -> void:
+	_add_box("Terreno", Vector3(0, -0.35, 0), Vector3(100, 0.5, 100), Color(0.22, 0.34, 0.23), true)
+	_add_box("Rua", Vector3(0, -0.06, 0), Vector3(12, 0.12, 100), Color(0.12, 0.13, 0.14), false)
+	_add_box("Calcada esquerda", Vector3(-8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.55, 0.54, 0.50), true)
+	_add_box("Calcada direita", Vector3(8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.55, 0.54, 0.50), true)
+
+	for z in range(-42, 50, 8):
+		_add_box("Faixa", Vector3(0, 0.015, z), Vector3(0.16, 0.025, 3.2), Color(0.92, 0.89, 0.72), false)
+
+	for i in range(6):
+		var z := -35.0 + float(i) * 14.0
+		_add_building(Vector3(-15.5, 0, z), Color(0.72, 0.48, 0.34) if i % 2 == 0 else Color(0.76, 0.70, 0.55), 5.0 + float(i % 3))
+		_add_building(Vector3(15.5, 0, z + 5.0), Color(0.70, 0.72, 0.68) if i % 2 == 0 else Color(0.78, 0.61, 0.42), 5.5 + float((i + 1) % 3))
+
+	_add_box("Praca", Vector3(0, 0.03, -48), Vector3(25, 0.2, 18), Color(0.28, 0.42, 0.27), true)
+	_add_box("Ponto de onibus", Vector3(-5.5, 1.3, -43), Vector3(0.15, 2.6, 5), Color(0.18, 0.30, 0.38), false)
+
+func _add_building(pos: Vector3, wall_color: Color, height: float) -> void:
+	_add_box("Casa", pos + Vector3(0, height * 0.5, 0), Vector3(7, height, 8), wall_color, true)
+	_add_box("Telhado", pos + Vector3(0, height + 0.25, 0), Vector3(7.5, 0.5, 8.5), Color(0.28, 0.16, 0.13), false)
+	_add_box("Porta", pos + Vector3(0, 1.0, 4.06), Vector3(1.1, 2.0, 0.12), Color(0.22, 0.13, 0.09), false)
+	for side in [-1.0, 1.0]:
+		_add_box("Janela", pos + Vector3(side * 2.0, 2.6, 4.07), Vector3(1.25, 1.15, 0.1), Color(0.22, 0.42, 0.53), false)
+
+func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, collision: bool) -> void:
+	var body := StaticBody3D.new() if collision else Node3D.new()
+	body.name = label
+	body.position = pos
+	var mesh_instance := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
+	mesh_instance.mesh = mesh
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.88
+	mesh_instance.material_override = material
+	body.add_child(mesh_instance)
+	if collision:
+		var shape_node := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = dimensions
+		shape_node.shape = shape
+		body.add_child(shape_node)
+	add_child(body)
+
+func _build_player() -> void:
+	var player := CharacterBody3D.new()
+	player.name = "Jogador"
+	player.set_script(PLAYER_SCRIPT)
+	player.position = Vector3(0, 1.2, 12)
+	add_child(player)
