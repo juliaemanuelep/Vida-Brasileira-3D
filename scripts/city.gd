@@ -45,6 +45,12 @@ func _build_city() -> void:
 
 	_add_box("Praca", Vector3(0, 0.03, -48), Vector3(25, 0.2, 18), Color(0.28, 0.42, 0.27), true)
 	_add_box("Ponto de onibus", Vector3(-5.5, 1.3, -43), Vector3(0.15, 2.6, 5), Color(0.18, 0.30, 0.38), false)
+	_add_workplace()
+
+func _add_workplace() -> void:
+	_add_box("Quiosque de empregos", Vector3(9.1, 1.0, -8.0), Vector3(2.2, 2.0, 2.2), Color(0.16, 0.30, 0.38), true)
+	_add_box("Balcao do quiosque", Vector3(7.9, 0.85, -8.0), Vector3(0.35, 1.0, 2.0), Color(0.48, 0.31, 0.18), false)
+	_add_box("Placa do trabalho", Vector3(9.1, 2.25, -9.18), Vector3(1.6, 0.55, 0.08), Color(0.10, 0.42, 0.62), false)
 
 func _add_building(pos: Vector3, wall_color: Color, height: float) -> void:
 	_add_box("Casa", pos + Vector3(0, height * 0.5, 0), Vector3(7, height, 8), wall_color, true)
