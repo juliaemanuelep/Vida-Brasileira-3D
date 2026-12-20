@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER_SCRIPT = preload("res://scripts/player.gd")
+const RESIDENT_SCRIPT = preload("res://scripts/resident.gd")
 
 func _ready() -> void:
 	_build_environment()
@@ -82,6 +83,13 @@ func _add_residents() -> void:
 	for i in range(5):
 		var resident := CharacterBody3D.new()
 		resident.name = "Morador_%d" % i
+		resident.set_script(RESIDENT_SCRIPT)
+		resident.set("patrol_points", PackedVector3Array([
+			Vector3(-6.0 + float(i) * 2.2, 0.0, -36.0),
+			Vector3(-6.0 + float(i) * 2.2, 0.0, -29.0),
+			Vector3(-3.0 + float(i) * 1.4, 0.0, -29.0),
+			Vector3(-3.0 + float(i) * 1.4, 0.0, -36.0)
+		]))
 		resident.position = Vector3(-5.0 + float(i) * 2.5, 0.0, -34.0 + float(i % 2) * 5.0)
 		var body_mesh := MeshInstance3D.new()
 		var capsule := CapsuleMesh.new()
