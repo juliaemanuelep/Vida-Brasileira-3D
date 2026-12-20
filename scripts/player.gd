@@ -10,11 +10,23 @@ var jump_requested := false
 var look_touch_id := -1
 var last_touch_position := Vector2.ZERO
 var camera_pivot: Node3D
+var money := 0
+var hunger := 100.0
+var energy := 100.0
+var work_button: Button
+var money_label: Label
+var hunger_bar: ProgressBar
+var energy_bar: ProgressBar
+var status_label: Label
+var hud_root: Control
+var work_position := Vector3(7.8, 0.0, -8.0)
+var work_cooldown := 0.0
 
 func _ready() -> void:
 	_build_character()
 	_build_camera()
 	_build_mobile_controls()
+	_build_life_hud()
 
 func _build_character() -> void:
 	var capsule := CapsuleMesh.new()
@@ -58,6 +70,7 @@ func _build_mobile_controls() -> void:
 
 	var root := Control.new()
 	root.name = "HUD"
+	hud_root = root
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	hud.add_child(root)
@@ -112,6 +125,98 @@ func _build_mobile_controls() -> void:
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(hint)
 
+func _build_life_hud() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(18, 18)
+	panel.custom_minimum_size = Vector2(235, 116)
+	panel.add_theme_stylebox_override("panel", _make_panel_style())
+	hud_root.add_child(panel)
+
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 5)
+	panel.add_child(column)
+
+	money_label = Label.new()
+	money_label.text = "DINHEIRO  R$ 0,00"
+	money_label.add_theme_font_size_override("font_size", 17)
+	money_label.add_theme_color_override("font_color", Color(0.75, 0.92, 1.0))
+	column.add_child(money_label)
+
+	var hunger_title := Label.new()
+	hunger_title.text = "FOME"
+	hunger_title.add_theme_font_size_override("font_size", 11)
+	column.add_child(hunger_title)
+	hunger_bar = _make_stat_bar()
+	column.add_child(hunger_bar)
+
+	var energy_title := Label.new()
+	energy_title.text = "ENERGIA"
+	energy_title.add_theme_font_size_override("font_size", 11)
+	column.add_child(energy_title)
+	energy_bar = _make_stat_bar()
+	column.add_child(energy_bar)
+
+	status_label = Label.new()
+	status_label.text = "Você está começando do zero."
+	status_label.position = Vector2(18, 143)
+	status_label.add_theme_font_size_override("font_size", 12)
+	status_label.add_theme_color_override("font_color", Color(1, 1, 1, 0.88))
+	hud_root.add_child(status_label)
+
+	work_button = Button.new()
+	work_button.text = "PROCURAR TRABALHO"
+	work_button.visible = false
+	work_button.anchor_left = 0.5
+	work_button.anchor_right = 0.5
+	work_button.anchor_top = 1.0
+	work_button.anchor_bottom = 1.0
+	work_button.offset_left = -105
+	work_button.offset_right = 105
+	work_button.offset_top = -105
+	work_button.offset_bottom = -55
+	work_button.focus_mode = Control.FOCUS_NONE
+	work_button.add_theme_stylebox_override("normal", _make_button_style(Color(0.10, 0.42, 0.28, 0.96)))
+	work_button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.06, 0.28, 0.18, 1.0)))
+	work_button.pressed.connect(_work)
+	hud_root.add_child(work_button)
+
+func _make_stat_bar() -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(205, 13)
+	bar.min_value = 0
+	bar.max_value = 100
+	bar.value = 100
+	bar.show_percentage = false
+	return bar
+
+func _make_panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.045, 0.065, 0.88)
+	style.border_color = Color(0.20, 0.42, 0.58, 0.9)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(12)
+	style.content_margin_left = 12
+	style.content_margin_right = 12
+	style.content_margin_top = 9
+	style.content_margin_bottom = 9
+	return style
+
+func _work() -> void:
+	if work_cooldown > 0.0 or energy < 15.0:
+		status_label.text = "Você precisa descansar antes de trabalhar novamente."
+		return
+	money += 60
+	energy = maxf(0.0, energy - 18.0)
+	hunger = maxf(0.0, hunger - 10.0)
+	work_cooldown = 8.0
+	status_label.text = "Trabalho concluído: você recebeu R$ 60,00."
+	_update_life_hud()
+
+func _update_life_hud() -> void:
+	money_label.text = "DINHEIRO  R$ %d,00" % money
+	hunger_bar.value = hunger
+	energy_bar.value = energy
+
 func _make_button_style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
@@ -135,6 +240,17 @@ func _request_jump() -> void:
 	jump_requested = true
 
 func _physics_process(delta: float) -> void:
+	work_cooldown = maxf(0.0, work_cooldown - delta)
+	hunger = maxf(0.0, hunger - delta * 0.10)
+	energy = maxf(0.0, energy - delta * 0.035)
+	if is_instance_valid(work_button):
+		var near_work := global_position.distance_to(work_position) < 4.0
+		work_button.visible = near_work
+		if near_work and work_cooldown > 0.0:
+			work_button.text = "AGUARDE %.0f s" % work_cooldown
+		elif near_work:
+			work_button.text = "TRABALHAR  +R$ 60"
+		_update_life_hud()
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	elif jump_requested or Input.is_action_just_pressed("ui_accept"):
