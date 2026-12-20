@@ -98,6 +98,7 @@ func _add_traffic() -> void:
 			traffic_car.set("speed", 3.0 + float(i) * 0.5)
 			traffic_car.set("start_z", 43.0)
 			traffic_car.set("end_z", -43.0)
+			traffic_car.set("travel_direction", -1.0)
 		add_child(traffic_car)
 
 func _add_residents() -> void:
