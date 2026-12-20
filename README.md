@@ -21,7 +21,8 @@ Simulador de vida em terceira pessoa para Android, desenvolvido em Godot 4.
 - Casa própria por R$ 1.500, com interior simples e opção de entrar/sair.
 - Pousada com aluguel de quarto por R$ 100 para recuperar energia.
 - Carro próprio dirigível com controles de toque, direção, ré, câmera e indicador de velocidade.
-- Três veículos de trânsito circulando pela avenida.\n- Semáforo com ciclo de verde, amarelo e vermelho, coordenando os dois sentidos da via.
+- Três veículos de trânsito circulando pela avenida.
+- Semáforo com ciclo de verde, amarelo e vermelho, coordenando os dois sentidos da via.
 - Cinco moradores com rotas simples de caminhada pelo bairro.
 - Salvamento automático de dinheiro, fome, energia, posição e propriedade da casa a cada 10 segundos e ao fechar o jogo.
 
