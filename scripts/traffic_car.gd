@@ -4,6 +4,7 @@ extends Node3D
 @export var lane_x := 2.8
 @export var start_z := -44.0
 @export var end_z := 44.0
+@export var travel_direction := 1.0
 @export var car_color := Color(0.72, 0.18, 0.12)
 var direction := 1.0
 
@@ -42,8 +43,8 @@ func _build_visual() -> void:
 	add_child(collision)
 
 func _process(delta: float) -> void:
-	position.z += speed * direction * delta
-	if position.z > end_z:
+	position.z += speed * travel_direction * delta
+	if travel_direction > 0.0 and position.z > end_z:
 		position.z = start_z
-	elif position.z < start_z:
-		position.z = end_z
+	elif travel_direction < 0.0 and position.z < end_z:
+		position.z = start_z
