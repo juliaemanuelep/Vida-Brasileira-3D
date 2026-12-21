@@ -337,7 +337,7 @@ func _work() -> void:
 func _build_home_interior() -> void:
 	home_interior_root = Node3D.new()
 	home_interior_root.name = "InteriorDaCasa"
-	home_interior_root.position = Vector3(45.0, 0.0, 45.0)
+	home_interior_root.position = Vector3(1000.0, 0.0, 1000.0)
 	get_tree().current_scene.add_child(home_interior_root)
 	_add_interior_box("Piso", Vector3(0, -0.15, 0), Vector3(10, 0.3, 10), Color(0.48, 0.39, 0.30), true)
 	_add_interior_box("Parede fundo", Vector3(0, 1.5, -5), Vector3(10, 3, 0.25), Color(0.78, 0.74, 0.66), true)
@@ -372,7 +372,7 @@ func _add_interior_box(label: String, pos: Vector3, dimensions: Vector3, color: 
 func _enter_home() -> void:
 	inside_home = true
 	home_interior_root.visible = true
-	global_position = Vector3(45.0, 1.2, 41.0)
+	global_position = Vector3(1000.0, 1.2, 996.0)
 	status_label.text = "Você entrou na sua casa. Toque em SAIR para voltar."
 	_save_game()
 
@@ -624,5 +624,5 @@ func _load_game() -> void:
 	status_label.text = "Progresso carregado automaticamente."
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_save_game()
