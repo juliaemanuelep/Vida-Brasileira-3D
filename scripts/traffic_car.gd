@@ -10,7 +10,7 @@ extends AnimatableBody3D
 @export var stop_line_z := 0.0
 @export var stop_distance := 8.0
 
-const FOLLOW_DISTANCE := 8.0
+const FOLLOW_DISTANCE := 7.0
 const LANE_TOLERANCE := 1.2
 
 func _ready() -> void:
@@ -46,7 +46,8 @@ func _build_visual() -> void:
 	collision.position.y = 0.72
 	add_child(collision)
 
-func _has_car_ahead() -> bool:
+func _distance_to_car_ahead() -> float:
+	var nearest_gap := INF
 	for other in get_tree().get_nodes_in_group("traffic_cars"):
 		if other == self or not is_instance_valid(other):
 			continue
@@ -55,9 +56,9 @@ func _has_car_ahead() -> bool:
 		if signf(other.travel_direction) != signf(travel_direction):
 			continue
 		var gap := (other.global_position.z - global_position.z) * travel_direction
-		if gap > 0.0 and gap < FOLLOW_DISTANCE:
-			return true
-	return false
+		if gap > 0.0:
+			nearest_gap = minf(nearest_gap, gap)
+	return nearest_gap
 
 func _can_wrap_to_start() -> bool:
 	for other in get_tree().get_nodes_in_group("traffic_cars"):
@@ -71,23 +72,26 @@ func _can_wrap_to_start() -> bool:
 			return false
 	return true
 
-func _process(delta: float) -> void:
-	var allowed := not _has_car_ahead()
+func _physics_process(delta: float) -> void:
+	var gap := _distance_to_car_ahead()
+	var allowed_speed := speed
+	if gap < FOLLOW_DISTANCE:
+		allowed_speed = 0.0
+	elif gap < FOLLOW_DISTANCE + 5.0:
+		allowed_speed = speed * clampf((gap - FOLLOW_DISTANCE) / 5.0, 0.0, 1.0)
+
 	if is_instance_valid(signal_controller):
 		if travel_direction > 0.0 and position.z < stop_line_z and position.z > stop_line_z - stop_distance:
-			allowed = allowed and bool(signal_controller.get("forward_go"))
+			if not bool(signal_controller.get("forward_go")):
+				allowed_speed = 0.0
 		elif travel_direction < 0.0 and position.z > stop_line_z and position.z < stop_line_z + stop_distance:
-			allowed = allowed and bool(signal_controller.get("reverse_go"))
+			if not bool(signal_controller.get("reverse_go")):
+				allowed_speed = 0.0
 
-	if allowed:
-		position.z += speed * travel_direction * delta
+	position.z += allowed_speed * travel_direction * delta
 
-	if travel_direction > 0.0 and position.z > end_z:
-		if _can_wrap_to_start():
-			position.z = start_z
-		else:
-			position.z = end_z
-	elif travel_direction < 0.0 and position.z < end_z:
+	var reached_end := position.z >= end_z if travel_direction > 0.0 else position.z <= end_z
+	if reached_end:
 		if _can_wrap_to_start():
 			position.z = start_z
 		else:
