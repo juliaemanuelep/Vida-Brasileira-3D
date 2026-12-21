@@ -79,11 +79,15 @@ jobs:
         run: godot --headless --editor --path . --quit
 
       - name: Export Android APK
+        shell: bash
         env:
-          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: $HOME/.android/vida-brasileira-release.keystore
-          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ${{ secrets.ANDROID_KEY_ALIAS }}
-          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          set -euo pipefail
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.android/vida-brasileira-release.keystore"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$ANDROID_KEY_ALIAS"
+          export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$ANDROID_KEYSTORE_PASSWORD"
           mkdir -p build
           godot --headless --path . --export-release "Android" build/VidaBrasileira3D.apk
 
