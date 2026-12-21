@@ -35,6 +35,7 @@ func _build_environment() -> void:
 
 func _build_city() -> void:
 	_add_box("Terreno", Vector3(0, -0.35, 0), Vector3(100, 0.5, 100), Color(0.22, 0.34, 0.23), true)
+	_add_world_boundaries()
 	_add_box("Rua", Vector3(0, -0.06, 0), Vector3(12, 0.12, 100), Color(0.12, 0.13, 0.14), false)
 	_add_box("Calcada esquerda", Vector3(-8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.55, 0.54, 0.50), true)
 	_add_box("Calcada direita", Vector3(8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.55, 0.54, 0.50), true)
@@ -57,6 +58,23 @@ func _build_city() -> void:
 	_add_parked_car()
 	_add_traffic()
 	_add_residents()
+
+func _add_world_boundaries() -> void:
+	_add_invisible_wall("Limite Norte", Vector3(0, 2.0, -50.5), Vector3(102, 4.0, 1.0))
+	_add_invisible_wall("Limite Sul", Vector3(0, 2.0, 50.5), Vector3(102, 4.0, 1.0))
+	_add_invisible_wall("Limite Oeste", Vector3(-50.5, 2.0, 0), Vector3(1.0, 4.0, 102))
+	_add_invisible_wall("Limite Leste", Vector3(50.5, 2.0, 0), Vector3(1.0, 4.0, 102))
+
+func _add_invisible_wall(label: String, pos: Vector3, dimensions: Vector3) -> void:
+	var wall := StaticBody3D.new()
+	wall.name = label
+	wall.position = pos
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	collision.shape = shape
+	wall.add_child(collision)
+	add_child(wall)
 
 func _add_food_stall() -> void:
 	_add_box("Barraca de comida", Vector3(8.2, 1.0, 12.0), Vector3(2.4, 2.0, 2.4), Color(0.66, 0.30, 0.16), true)
