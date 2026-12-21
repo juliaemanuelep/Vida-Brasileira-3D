@@ -14,6 +14,7 @@ var last_touch_position := Vector2.ZERO
 var current_speed := 0.0
 var exit_button: Button
 var speed_label: Label
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 func _ready() -> void:
 	add_to_group("drivable_vehicle")
@@ -142,7 +143,8 @@ func enter_vehicle(character: CharacterBody3D) -> void:
 		player_camera.current = false
 	vehicle_camera.current = true
 	vehicle_hud.visible = true
-	global_position.y = 0.15
+	global_position.y = maxf(global_position.y, 0.0)
+	velocity = Vector3.ZERO
 
 func exit_vehicle() -> void:
 	if driver == null:
@@ -171,22 +173,30 @@ func _physics_process(delta: float) -> void:
 	current_speed = move_toward(current_speed, throttle * target_speed, 10.0 * delta)
 	if absf(current_speed) > 0.15:
 		rotation.y -= steering * turn_speed * delta * signf(current_speed)
-	velocity = -global_transform.basis.z * current_speed
+	velocity.x = -global_transform.basis.z.x * current_speed
+	velocity.z = -global_transform.basis.z.z * current_speed
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = -0.2
 	move_and_slide()
-	if get_slide_collision_count() > 0:
-		current_speed *= 0.82
+	for collision_index in range(get_slide_collision_count()):
+		var hit := get_slide_collision(collision_index)
+		if absf(hit.get_normal().y) < 0.55:
+			current_speed *= 0.72
+			break
 	speed_label.text = "VELOCIDADE  %d km/h" % int(absf(current_speed) * 5.0)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if driver == null:
 		return
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.45:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.65:
 			look_touch_id = event.index
 			last_touch_position = event.position
 		elif not event.pressed and event.index == look_touch_id:
 			look_touch_id = -1
-	elif event is InputEventScreenDrag and event.index == look_touch_id:
+	elif event is InputEventScreenDrag and event.index == look_touch_id and event.position.x > get_viewport().get_visible_rect().size.x * 0.60:
 		var drag_delta: Vector2 = event.position - last_touch_position
 		last_touch_position = event.position
 		camera_pivot.rotation.y -= drag_delta.x * 0.006
