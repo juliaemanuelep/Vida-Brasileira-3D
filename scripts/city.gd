@@ -122,23 +122,7 @@ func _add_residents() -> void:
 			Vector3(-3.0 + float(i) * 1.4, 0.0, -36.0)
 		]))
 		resident.position = Vector3(-5.0 + float(i) * 2.5, 0.0, -34.0 + float(i % 2) * 5.0)
-		var body_mesh := MeshInstance3D.new()
-		var capsule := CapsuleMesh.new()
-		capsule.radius = 0.32
-		capsule.height = 1.55
-		body_mesh.mesh = capsule
-		var material := StandardMaterial3D.new()
-		material.albedo_color = [Color(0.48, 0.25, 0.18), Color(0.20, 0.38, 0.48), Color(0.35, 0.42, 0.22)][i % 3]
-		body_mesh.material_override = material
-		body_mesh.position.y = 0.78
-		resident.add_child(body_mesh)
-		var collision := CollisionShape3D.new()
-		var shape := CapsuleShape3D.new()
-		shape.radius = 0.32
-		shape.height = 1.55
-		collision.shape = shape
-		collision.position.y = 0.78
-		resident.add_child(collision)
+		resident.set("resident_color", [Color(0.48, 0.25, 0.18), Color(0.20, 0.38, 0.48), Color(0.35, 0.42, 0.22)][i % 3])
 		add_child(resident)
 
 func _add_workplace() -> void:
