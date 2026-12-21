@@ -593,7 +593,7 @@ func _physics_process(delta: float) -> void:
 		walk_time += delta * 9.0
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
-		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(direction.x, direction.z), delta * 8.0)
 		_animate_walk(true)
 	else:
 		_animate_walk(false)
