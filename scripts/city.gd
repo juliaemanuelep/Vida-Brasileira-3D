@@ -91,7 +91,7 @@ func _add_traffic() -> void:
 	add_child(traffic_light)
 	var colors := [Color(0.72, 0.18, 0.12), Color(0.78, 0.76, 0.65), Color(0.12, 0.36, 0.58)]
 	for i in range(3):
-		var traffic_car := Node3D.new()
+		var traffic_car := AnimatableBody3D.new()
 		traffic_car.name = "CarroTransito_%d" % i
 		traffic_car.set_script(TRAFFIC_SCRIPT)
 		traffic_car.set("speed", 3.5 + float(i) * 0.8)
