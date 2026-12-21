@@ -58,6 +58,7 @@ func _build_city() -> void:
 	_add_parked_car()
 	_add_traffic()
 	_add_residents()
+	_add_street_furniture()
 
 func _add_world_boundaries() -> void:
 	_add_invisible_wall("Limite Norte", Vector3(0, 2.0, -50.5), Vector3(102, 4.0, 1.0))
@@ -142,6 +143,72 @@ func _add_residents() -> void:
 		resident.position = Vector3(-5.0 + float(i) * 2.5, 0.0, -34.0 + float(i % 2) * 5.0)
 		resident.set("resident_color", [Color(0.48, 0.25, 0.18), Color(0.20, 0.38, 0.48), Color(0.35, 0.42, 0.22)][i % 3])
 		add_child(resident)
+
+func _add_street_furniture() -> void:
+	for z in [-36.0, -20.0, -4.0, 12.0, 28.0, 44.0]:
+		_add_tree(Vector3(-11.0, 0.0, z), 1.0 + fmod(absf(z), 3.0) * 0.12)
+		_add_tree(Vector3(11.0, 0.0, z + 5.0), 1.1)
+	for z in [-30.0, -10.0, 10.0, 30.0]:
+		_add_streetlight(Vector3(-6.0, 0.0, z))
+		_add_streetlight(Vector3(6.0, 0.0, z + 8.0))
+
+func _add_tree(pos: Vector3, scale_factor: float) -> void:
+	var trunk := MeshInstance3D.new()
+	var trunk_mesh := CylinderMesh.new()
+	trunk_mesh.top_radius = 0.18 * scale_factor
+	trunk_mesh.bottom_radius = 0.25 * scale_factor
+	trunk_mesh.height = 2.2 * scale_factor
+	trunk.mesh = trunk_mesh
+	trunk.position = pos + Vector3(0.0, 1.1 * scale_factor, 0.0)
+	var trunk_material := StandardMaterial3D.new()
+	trunk_material.albedo_color = Color(0.27, 0.16, 0.09)
+	trunk.material_override = trunk_material
+	add_child(trunk)
+
+	var crown := MeshInstance3D.new()
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 1.15 * scale_factor
+	crown_mesh.height = 2.1 * scale_factor
+	crown.mesh = crown_mesh
+	crown.position = pos + Vector3(0.0, 2.55 * scale_factor, 0.0)
+	var leaves := StandardMaterial3D.new()
+	leaves.albedo_color = Color(0.12, 0.32, 0.16)
+	leaves.roughness = 0.95
+	crown.material_override = leaves
+	add_child(crown)
+
+func _add_streetlight(pos: Vector3) -> void:
+	var pole := MeshInstance3D.new()
+	var pole_mesh := CylinderMesh.new()
+	pole_mesh.top_radius = 0.055
+	pole_mesh.bottom_radius = 0.075
+	pole_mesh.height = 4.6
+	pole.mesh = pole_mesh
+	pole.position = pos + Vector3(0.0, 2.3, 0.0)
+	var metal := StandardMaterial3D.new()
+	metal.albedo_color = Color(0.12, 0.14, 0.16)
+	pole.material_override = metal
+	add_child(pole)
+
+	var arm := MeshInstance3D.new()
+	var arm_mesh := BoxMesh.new()
+	arm_mesh.size = Vector3(0.9, 0.08, 0.08)
+	arm.mesh = arm_mesh
+	arm.position = pos + Vector3(0.42, 4.45, 0.0)
+	arm.material_override = metal
+	add_child(arm)
+
+	var lamp := MeshInstance3D.new()
+	var lamp_mesh := BoxMesh.new()
+	lamp_mesh.size = Vector3(0.38, 0.12, 0.32)
+	lamp.mesh = lamp_mesh
+	lamp.position = pos + Vector3(0.82, 4.38, 0.0)
+	var glow := StandardMaterial3D.new()
+	glow.albedo_color = Color(0.95, 0.83, 0.58)
+	glow.emission_enabled = true
+	glow.emission = Color(0.95, 0.78, 0.48) * 0.55
+	lamp.material_override = glow
+	add_child(lamp)
 
 func _add_workplace() -> void:
 	_add_box("Quiosque de empregos", Vector3(9.1, 1.0, -8.0), Vector3(2.2, 2.0, 2.2), Color(0.16, 0.30, 0.38), true)
