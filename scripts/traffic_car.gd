@@ -1,4 +1,4 @@
-extends Node3D
+extends AnimatableBody3D
 
 @export var speed := 5.0
 @export var lane_x := 2.8
@@ -38,6 +38,13 @@ func _build_visual() -> void:
 	glass.albedo_color = Color(0.12, 0.22, 0.28)
 	cabin.material_override = glass
 	add_child(cabin)
+
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(1.8, 1.35, 3.7)
+	collision.shape = shape
+	collision.position.y = 0.72
+	add_child(collision)
 
 func _has_car_ahead() -> bool:
 	for other in get_tree().get_nodes_in_group("traffic_cars"):
