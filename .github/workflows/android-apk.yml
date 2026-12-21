@@ -13,7 +13,7 @@ on:
       - ".github/workflows/android-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-android:
@@ -91,3 +91,13 @@ jobs:
           path: build/VidaBrasileira3D.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish latest Android release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Versão mais recente para Android
+          body: APK mais recente do Vida Brasileira 3D. Baixe o arquivo VidaBrasileira3D.apk e instale no Android.
+          files: build/VidaBrasileira3D.apk
+          overwrite_files: true
+          make_latest: true
