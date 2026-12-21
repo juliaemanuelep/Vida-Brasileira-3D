@@ -10,7 +10,11 @@ extends Node3D
 @export var stop_line_z := 0.0
 @export var stop_distance := 8.0
 
+const FOLLOW_DISTANCE := 8.0
+const LANE_TOLERANCE := 1.2
+
 func _ready() -> void:
+	add_to_group("traffic_cars")
 	_build_visual()
 
 func _build_visual() -> void:
@@ -35,25 +39,49 @@ func _build_visual() -> void:
 	cabin.material_override = glass
 	add_child(cabin)
 
-	var collision := AnimatableBody3D.new()
-	var shape_node := CollisionShape3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = Vector3(1.8, 1.3, 3.6)
-	shape_node.shape = shape
-	shape_node.position.y = 0.7
-	collision.add_child(shape_node)
-	add_child(collision)
+func _has_car_ahead() -> bool:
+	for other in get_tree().get_nodes_in_group("traffic_cars"):
+		if other == self or not is_instance_valid(other):
+			continue
+		if absf(other.lane_x - lane_x) > LANE_TOLERANCE:
+			continue
+		if signf(other.travel_direction) != signf(travel_direction):
+			continue
+		var gap := (other.global_position.z - global_position.z) * travel_direction
+		if gap > 0.0 and gap < FOLLOW_DISTANCE:
+			return true
+	return false
+
+func _can_wrap_to_start() -> bool:
+	for other in get_tree().get_nodes_in_group("traffic_cars"):
+		if other == self or not is_instance_valid(other):
+			continue
+		if absf(other.lane_x - lane_x) > LANE_TOLERANCE:
+			continue
+		if signf(other.travel_direction) != signf(travel_direction):
+			continue
+		if absf(other.global_position.z - start_z) < FOLLOW_DISTANCE:
+			return false
+	return true
 
 func _process(delta: float) -> void:
-	var allowed := true
+	var allowed := not _has_car_ahead()
 	if is_instance_valid(signal_controller):
 		if travel_direction > 0.0 and position.z < stop_line_z and position.z > stop_line_z - stop_distance:
-			allowed = bool(signal_controller.get("forward_go"))
+			allowed = allowed and bool(signal_controller.get("forward_go"))
 		elif travel_direction < 0.0 and position.z > stop_line_z and position.z < stop_line_z + stop_distance:
-			allowed = bool(signal_controller.get("reverse_go"))
+			allowed = allowed and bool(signal_controller.get("reverse_go"))
+
 	if allowed:
 		position.z += speed * travel_direction * delta
+
 	if travel_direction > 0.0 and position.z > end_z:
-		position.z = start_z
+		if _can_wrap_to_start():
+			position.z = start_z
+		else:
+			position.z = end_z
 	elif travel_direction < 0.0 and position.z < end_z:
-		position.z = start_z
+		if _can_wrap_to_start():
+			position.z = start_z
+		else:
+			position.z = end_z
