@@ -56,18 +56,28 @@ jobs:
           cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.8.stable/"
           godot --version
 
-      - name: Configure Android export environment
+      - name: Configure permanent Android signing
         shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Configure o secret ANDROID_KEYSTORE_BASE64."; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Configure o secret ANDROID_KEYSTORE_PASSWORD."; exit 1; }
+          test -n "$ANDROID_KEY_ALIAS" || { echo "Configure o secret ANDROID_KEY_ALIAS."; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Configure o secret ANDROID_KEY_PASSWORD."; exit 1; }
           mkdir -p "$HOME/.config/godot" "$HOME/.android"
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/vida-brasileira-release.keystore"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/debug_keystore = "$HOME/.android/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
+          export/android/release_keystore = "$HOME/.android/vida-brasileira-release.keystore"
+          export/android/release_keystore_user = "$ANDROID_KEY_ALIAS"
+          export/android/release_keystore_pass = "$ANDROID_KEY_PASSWORD"
           EOF
 
       - name: Import and validate project
@@ -76,7 +86,7 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/VidaBrasileira3D.apk
+          godot --headless --path . --export-release "Android" build/VidaBrasileira3D.apk
 
       - name: Verify APK
         run: |
