@@ -516,6 +516,13 @@ func _request_jump() -> void:
 	jump_requested = true
 
 func _physics_process(delta: float) -> void:
+	if global_position.y < -20.0:
+		global_position = Vector3(0.0, 1.2, 12.0)
+		velocity = Vector3.ZERO
+		inside_home = false
+		if is_instance_valid(home_interior_root):
+			home_interior_root.visible = false
+		status_label.text = "Você voltou para uma área segura."
 	save_timer += delta
 	if save_timer >= 10.0:
 		save_timer = 0.0
@@ -588,7 +595,7 @@ func _save_game() -> void:
 	save.set_value("player", "hunger", hunger)
 	save.set_value("player", "energy", energy)
 	save.set_value("player", "home_owned", home_owned)
-	save.set_value("player", "position", global_position)
+	save.set_value("player", "position", global_position if global_position.y > -10.0 else Vector3(0.0, 1.2, 12.0))
 	save.set_value("player", "inside_home", inside_home)
 	var result := save.save(SAVE_PATH)
 	if result != OK:
@@ -605,6 +612,8 @@ func _load_game() -> void:
 	energy = clampf(float(save.get_value("player", "energy", 100.0)), 0.0, 100.0)
 	home_owned = bool(save.get_value("player", "home_owned", false))
 	global_position = save.get_value("player", "position", Vector3(0, 1.2, 12))
+	if global_position.y < -10.0:
+		global_position = Vector3(0.0, 1.2, 12.0)
 	inside_home = bool(save.get_value("player", "inside_home", false)) and home_owned
 	home_interior_root.visible = inside_home
 	if inside_home:
