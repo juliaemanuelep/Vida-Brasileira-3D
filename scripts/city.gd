@@ -217,10 +217,21 @@ func _add_workplace() -> void:
 
 func _add_building(pos: Vector3, wall_color: Color, height: float) -> void:
 	_add_box("Casa", pos + Vector3(0, height * 0.5, 0), Vector3(7, height, 8), wall_color, true)
-	_add_box("Telhado", pos + Vector3(0, height + 0.25, 0), Vector3(7.5, 0.5, 8.5), Color(0.28, 0.16, 0.13), false)
-	_add_box("Porta", pos + Vector3(0, 1.0, 4.06), Vector3(1.1, 2.0, 0.12), Color(0.22, 0.13, 0.09), false)
+	_add_box("Base da fachada", pos + Vector3(0, 0.22, 4.06), Vector3(7.05, 0.42, 0.16), wall_color.darkened(0.22), false)
+	_add_box("Faixa superior", pos + Vector3(0, height - 0.22, 4.08), Vector3(7.08, 0.22, 0.16), wall_color.lightened(0.18), false)
+	_add_box("Telhado", pos + Vector3(0, height + 0.25, 0), Vector3(7.5, 0.5, 8.5), Color(0.24, 0.13, 0.11), false)
+	_add_box("Beiral frontal", pos + Vector3(0, height + 0.12, 4.28), Vector3(7.6, 0.18, 0.38), Color(0.19, 0.11, 0.10), false)
+	_add_box("Moldura porta", pos + Vector3(0, 1.05, 4.12), Vector3(1.42, 2.12, 0.16), Color(0.90, 0.82, 0.67), false)
+	_add_box("Porta", pos + Vector3(0, 1.0, 4.22), Vector3(1.08, 1.95, 0.12), Color(0.20, 0.11, 0.07), false)
+	_add_box("Degrau", pos + Vector3(0, 0.12, 4.48), Vector3(1.55, 0.24, 0.72), Color(0.48, 0.46, 0.42), false)
 	for side in [-1.0, 1.0]:
-		_add_box("Janela", pos + Vector3(side * 2.0, 2.6, 4.07), Vector3(1.25, 1.15, 0.1), Color(0.22, 0.42, 0.53), false)
+		var window_x := side * 2.05
+		_add_box("Moldura janela", pos + Vector3(window_x, 2.55, 4.12), Vector3(1.48, 1.34, 0.16), Color(0.88, 0.82, 0.69), false)
+		_add_box("Vidro janela", pos + Vector3(window_x, 2.57, 4.22), Vector3(1.20, 1.08, 0.08), Color(0.16, 0.34, 0.43), false)
+		_add_box("Divisoria janela", pos + Vector3(window_x, 2.57, 4.28), Vector3(0.07, 1.08, 0.06), Color(0.82, 0.78, 0.67), false)
+		_add_box("Peitoril janela", pos + Vector3(window_x, 1.88, 4.22), Vector3(1.58, 0.12, 0.28), Color(0.88, 0.82, 0.69), false)
+	_add_box("Coluna frontal esquerda", pos + Vector3(-3.35, height * 0.5, 4.08), Vector3(0.22, height, 0.2), wall_color.lightened(0.12), false)
+	_add_box("Coluna frontal direita", pos + Vector3(3.35, height * 0.5, 4.08), Vector3(0.22, height, 0.2), wall_color.lightened(0.12), false)
 
 func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, collision: bool) -> void:
 	var body := StaticBody3D.new() if collision else Node3D.new()
