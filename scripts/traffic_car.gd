@@ -55,7 +55,7 @@ func _distance_to_car_ahead() -> float:
 			continue
 		if signf(other.travel_direction) != signf(travel_direction):
 			continue
-		var gap := (other.global_position.z - global_position.z) * travel_direction
+		var gap: float = (other.global_position.z - global_position.z) * travel_direction
 		if gap > 0.0:
 			nearest_gap = minf(nearest_gap, gap)
 	return nearest_gap
