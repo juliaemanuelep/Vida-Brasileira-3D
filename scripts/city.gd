@@ -108,24 +108,24 @@ func _add_traffic() -> void:
 	traffic_light.set_script(TRAFFIC_LIGHT_SCRIPT)
 	traffic_light.position = Vector3(5.4, 0.0, 0.0)
 	add_child(traffic_light)
+
 	var colors := [Color(0.72, 0.18, 0.12), Color(0.78, 0.76, 0.65), Color(0.12, 0.36, 0.58)]
+	var lanes := [-2.8, 2.8, -2.8]
+	var positions := [-40.0, 40.0, -20.0]
 	for i in range(3):
 		var traffic_car := AnimatableBody3D.new()
 		traffic_car.name = "CarroTransito_%d" % i
 		traffic_car.set_script(TRAFFIC_SCRIPT)
-		traffic_car.set("speed", 3.5 + float(i) * 0.8)
-		traffic_car.set("lane_x", -2.8 if i % 2 == 0 else 2.8)
-		traffic_car.set("start_z", -43.0 - float(i) * 18.0)
-		traffic_car.set("end_z", 43.0)
+		traffic_car.set("speed", 3.5 + float(i) * 0.45)
+		traffic_car.set("lane_x", lanes[i])
+		traffic_car.set("start_z", -43.0 if i != 1 else 43.0)
+		traffic_car.set("end_z", 43.0 if i != 1 else -43.0)
+		traffic_car.set("travel_direction", 1.0 if i != 1 else -1.0)
 		traffic_car.set("car_color", colors[i])
 		traffic_car.set("signal_controller", traffic_light)
 		traffic_car.set("stop_line_z", 0.0)
-		traffic_car.position = Vector3(-2.8 if i % 2 == 0 else 2.8, 0.0, -43.0 - float(i) * 18.0)
-		if i % 2 == 1:
-			traffic_car.set("speed", 3.0 + float(i) * 0.5)
-			traffic_car.set("start_z", 43.0)
-			traffic_car.set("end_z", -43.0)
-			traffic_car.set("travel_direction", -1.0)
+		traffic_car.position = Vector3(lanes[i], 0.0, positions[i])
+		if i == 1:
 			traffic_car.rotation.y = PI
 		add_child(traffic_car)
 
