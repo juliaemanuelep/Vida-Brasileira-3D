@@ -75,6 +75,13 @@ func _build_character() -> void:
 	_add_character_capsule("Tronco", Vector3(0, 1.12, 0), 0.29, 0.72, shirt)
 	_add_character_sphere("Cabeca", Vector3(0, 1.78, 0), 0.23, skin)
 	_add_character_sphere("Cabelo", Vector3(0, 1.91, -0.015), 0.235, hair)
+	_add_character_sphere("OlhoEsquerdo", Vector3(-0.078, 1.80, 0.205), 0.026, Color(0.025, 0.02, 0.018))
+	_add_character_sphere("OlhoDireito", Vector3(0.078, 1.80, 0.205), 0.026, Color(0.025, 0.02, 0.018))
+	_add_character_sphere("Nariz", Vector3(0, 1.735, 0.225), 0.035, skin)
+	var shoe_material := StandardMaterial3D.new()
+	shoe_material.albedo_color = Color(0.045, 0.05, 0.06)
+	_add_character_box("TenisEsquerdo", Vector3(-0.17, 0.075, 0.055), Vector3(0.27, 0.15, 0.42), shoe_material)
+	_add_character_box("TenisDireito", Vector3(0.17, 0.075, 0.055), Vector3(0.27, 0.15, 0.42), shoe_material)
 	left_arm = _add_character_limb("BracoEsquerdo", Vector3(-0.36, 1.18, 0), Vector3(-0.43, 0.72, 0), 0.105, shirt)
 	right_arm = _add_character_limb("BracoDireito", Vector3(0.36, 1.18, 0), Vector3(0.43, 0.72, 0), 0.105, shirt)
 	left_leg = _add_character_limb("PernaEsquerda", Vector3(-0.15, 0.72, 0), Vector3(-0.17, 0.12, 0), 0.13, pants)
@@ -105,6 +112,16 @@ func _add_character_sphere(label: String, pos: Vector3, radius: float, material:
 	var mesh := SphereMesh.new()
 	mesh.radius = radius
 	mesh.height = radius * 2.0
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = material
+	visual_root.add_child(mesh_node)
+
+func _add_character_box(label: String, pos: Vector3, dimensions: Vector3, material: Material) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = label
+	var mesh := BoxMesh.new()
+	mesh.size = dimensions
 	mesh_node.mesh = mesh
 	mesh_node.position = pos
 	mesh_node.material_override = material
