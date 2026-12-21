@@ -23,12 +23,15 @@ Simulador de vida em terceira pessoa para Android, desenvolvido em Godot 4.
 - Carro próprio dirigível com controles de toque, direção, ré, câmera e indicador de velocidade.
 - Três veículos de trânsito circulando pela avenida.
 - Semáforo com ciclo de verde, amarelo e vermelho, coordenando os dois sentidos da via.
-- Cinco moradores com rotas simples de caminhada pelo bairro.
+- Cinco moradores humanoides com rotas e animação procedural de caminhada.
+- Árvores e postes de iluminação distribuídos pelas calçadas.
+- Limites físicos do mapa e retorno a uma posição segura em caso de queda.
+- Salvamento também ao pausar ou perder o foco do aplicativo.
 - Salvamento automático de dinheiro, fome, energia, posição e propriedade da casa a cada 10 segundos e ao fechar o jogo.
 
 ## Próximas etapas
 
-1. Melhorar os moradores com animações e rotinas mais variadas.
+1. Evoluir os modelos 3D, animações e rotinas dos moradores.
 2. Expandir o trânsito com cruzamentos, semáforos e regras de circulação.
 3. Expandir o salvamento para veículos, inventário e outras evoluções.
 4. Melhorar os modelos 3D e os interiores.
