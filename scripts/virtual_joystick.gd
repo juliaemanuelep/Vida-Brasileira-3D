@@ -7,6 +7,7 @@ var mouse_active := false
 var knob := Vector2.ZERO
 const RADIUS := 58.0
 const KNOB_RADIUS := 25.0
+const DEAD_ZONE := 0.12
 
 func _ready() -> void:
 	custom_minimum_size = Vector2(150, 150)
@@ -22,7 +23,7 @@ func _notification(what: int) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and active_touch == -1:
+		if event.pressed and active_touch == -1 and Rect2(Vector2.ZERO, size).has_point(event.position):
 			active_touch = event.index
 			_update_knob(event.position)
 		elif not event.pressed and event.index == active_touch:
@@ -33,7 +34,7 @@ func _gui_input(event: InputEvent) -> void:
 		_update_knob(event.position)
 		accept_event()
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		if event.pressed:
+		if event.pressed and Rect2(Vector2.ZERO, size).has_point(event.position):
 			mouse_active = true
 			_update_knob(event.position)
 		else:
@@ -50,13 +51,21 @@ func _update_knob(point: Vector2) -> void:
 	if offset.length() > RADIUS:
 		offset = offset.normalized() * RADIUS
 	knob = center + offset
-	vector_changed.emit(Vector2(offset.x / RADIUS, -offset.y / RADIUS))
+	var output := Vector2(offset.x / RADIUS, -offset.y / RADIUS)
+	if output.length() < DEAD_ZONE:
+		output = Vector2.ZERO
+	else:
+		output = output.normalized() * ((output.length() - DEAD_ZONE) / (1.0 - DEAD_ZONE))
+	vector_changed.emit(output)
 	queue_redraw()
 
 func _reset_knob() -> void:
 	knob = size * 0.5
 	vector_changed.emit(Vector2.ZERO)
 	queue_redraw()
+
+func _exit_tree() -> void:
+	_reset_knob()
 
 func _draw() -> void:
 	var center := size * 0.5
