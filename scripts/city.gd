@@ -59,6 +59,7 @@ func _build_city() -> void:
 	_add_traffic()
 	_add_residents()
 	_add_street_furniture()
+	_add_crosswalk()
 
 func _add_world_boundaries() -> void:
 	_add_invisible_wall("Limite Norte", Vector3(0, 2.0, -50.5), Vector3(102, 4.0, 1.0))
@@ -151,6 +152,15 @@ func _add_street_furniture() -> void:
 	for z in [-30.0, -10.0, 10.0, 30.0]:
 		_add_streetlight(Vector3(-6.0, 0.0, z))
 		_add_streetlight(Vector3(6.0, 0.0, z + 8.0))
+
+func _add_crosswalk() -> void:
+	var stripe_material := Color(0.88, 0.89, 0.84)
+	for i in range(6):
+		var stripe_z := -5.0 + float(i) * 0.95
+		_add_box("Faixa de pedestres %d" % i, Vector3(0.0, 0.025, stripe_z), Vector3(9.4, 0.035, 0.52), stripe_material, false)
+
+	_add_box("Guia da rua esquerda", Vector3(-6.08, 0.12, 0.0), Vector3(0.16, 0.24, 100.0), Color(0.66, 0.65, 0.60), false)
+	_add_box("Guia da rua direita", Vector3(6.08, 0.12, 0.0), Vector3(0.16, 0.24, 100.0), Color(0.66, 0.65, 0.60), false)
 
 func _add_tree(pos: Vector3, scale_factor: float) -> void:
 	var trunk := MeshInstance3D.new()
