@@ -235,7 +235,7 @@ func _add_building(pos: Vector3, wall_color: Color, height: float) -> void:
 	_add_box("Porta", pos + Vector3(0, 1.0, 4.22), Vector3(1.08, 1.95, 0.12), Color(0.20, 0.11, 0.07), false)
 	_add_box("Degrau", pos + Vector3(0, 0.12, 4.48), Vector3(1.55, 0.24, 0.72), Color(0.48, 0.46, 0.42), false)
 	for side in [-1.0, 1.0]:
-		var window_x := side * 2.05
+		var window_x: float = side * 2.05
 		_add_box("Moldura janela", pos + Vector3(window_x, 2.55, 4.12), Vector3(1.48, 1.34, 0.16), Color(0.88, 0.82, 0.69), false)
 		_add_box("Vidro janela", pos + Vector3(window_x, 2.57, 4.22), Vector3(1.20, 1.08, 0.08), Color(0.16, 0.34, 0.43), false)
 		_add_box("Divisoria janela", pos + Vector3(window_x, 2.57, 4.28), Vector3(0.07, 1.08, 0.06), Color(0.82, 0.78, 0.67), false)
