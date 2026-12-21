@@ -205,6 +205,25 @@ func _build_mobile_controls() -> void:
 	jump_button.pressed.connect(_request_jump)
 	root.add_child(jump_button)
 
+	var update_button := Button.new()
+	update_button.name = "AtualizarJogo"
+	update_button.text = "ATUALIZAR"
+	update_button.anchor_left = 1.0
+	update_button.anchor_right = 1.0
+	update_button.anchor_top = 0.0
+	update_button.anchor_bottom = 0.0
+	update_button.offset_left = -158.0
+	update_button.offset_top = 18.0
+	update_button.offset_right = -18.0
+	update_button.offset_bottom = 66.0
+	update_button.focus_mode = Control.FOCUS_NONE
+	update_button.add_theme_font_size_override("font_size", 16)
+	update_button.add_theme_color_override("font_color", Color(1, 1, 1))
+	update_button.add_theme_stylebox_override("normal", _make_button_style(Color(0.08, 0.34, 0.58, 0.96)))
+	update_button.add_theme_stylebox_override("pressed", _make_button_style(Color(0.04, 0.22, 0.40, 1.0)))
+	update_button.pressed.connect(_open_update_page)
+	root.add_child(update_button)
+
 	var hint := Label.new()
 	hint.text = "Arraste o lado direito para olhar"
 	hint.anchor_left = 0.5
@@ -514,6 +533,10 @@ func _animate_walk(moving: bool) -> void:
 
 func _on_joystick_changed(value: Vector2) -> void:
 	move_vector = value
+
+func _open_update_page() -> void:
+	OS.shell_open("https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/latest")
+	status_label.text = "Abrindo a página da versão mais recente."
 
 func _request_jump() -> void:
 	jump_requested = true
