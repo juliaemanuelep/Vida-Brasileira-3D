@@ -10,6 +10,8 @@ var jump_requested := false
 var look_touch_id := -1
 var last_touch_position := Vector2.ZERO
 var camera_pivot: Node3D
+var visual_root: Node3D
+var walk_time := 0.0
 var money := 0
 var hunger := 100.0
 var energy := 100.0
@@ -50,25 +52,73 @@ func _ready() -> void:
 	_load_game()
 
 func _build_character() -> void:
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.42
-	capsule.height = 1.8
-	var visual := MeshInstance3D.new()
-	visual.mesh = capsule
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.18, 0.34, 0.52)
-	material.roughness = 0.72
-	visual.material_override = material
-	visual.position.y = 0.9
-	add_child(visual)
+	visual_root = Node3D.new()
+	visual_root.name = "ModeloVisual"
+	add_child(visual_root)
+
+	var skin := StandardMaterial3D.new()
+	skin.albedo_color = Color(0.72, 0.48, 0.34)
+	skin.roughness = 0.82
+	var shirt := StandardMaterial3D.new()
+	shirt.albedo_color = Color(0.10, 0.30, 0.52)
+	shirt.roughness = 0.88
+	var pants := StandardMaterial3D.new()
+	pants.albedo_color = Color(0.10, 0.12, 0.16)
+	pants.roughness = 0.9
+	var hair := StandardMaterial3D.new()
+	hair.albedo_color = Color(0.07, 0.045, 0.03)
+
+	_add_character_capsule("Tronco", Vector3(0, 1.12, 0), 0.29, 0.72, shirt)
+	_add_character_sphere("Cabeca", Vector3(0, 1.78, 0), 0.23, skin)
+	_add_character_sphere("Cabelo", Vector3(0, 1.91, -0.015), 0.235, hair)
+	_add_character_limb("BracoEsquerdo", Vector3(-0.36, 1.18, 0), Vector3(-0.43, 0.72, 0), 0.105, shirt)
+	_add_character_limb("BracoDireito", Vector3(0.36, 1.18, 0), Vector3(0.43, 0.72, 0), 0.105, shirt)
+	_add_character_limb("PernaEsquerda", Vector3(-0.15, 0.72, 0), Vector3(-0.17, 0.12, 0), 0.13, pants)
+	_add_character_limb("PernaDireita", Vector3(0.15, 0.72, 0), Vector3(0.17, 0.12, 0), 0.13, pants)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.42
+	shape.radius = 0.34
 	shape.height = 1.8
 	collision.shape = shape
 	collision.position.y = 0.9
 	add_child(collision)
+
+func _add_character_capsule(label: String, pos: Vector3, radius: float, height: float, material: Material) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = label
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = height
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = material
+	visual_root.add_child(mesh_node)
+
+func _add_character_sphere(label: String, pos: Vector3, radius: float, material: Material) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = label
+	var mesh := SphereMesh.new()
+	mesh.radius = radius
+	mesh.height = radius * 2.0
+	mesh_node.mesh = mesh
+	mesh_node.position = pos
+	mesh_node.material_override = material
+	visual_root.add_child(mesh_node)
+
+func _add_character_limb(label: String, from: Vector3, to: Vector3, radius: float, material: Material) -> void:
+	var mesh_node := MeshInstance3D.new()
+	mesh_node.name = label
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = radius
+	mesh.bottom_radius = radius * 1.08
+	mesh.height = from.distance_to(to)
+	mesh_node.mesh = mesh
+	mesh_node.position = (from + to) * 0.5
+	mesh_node.look_at(mesh_node.position + (to - from).normalized(), Vector3.FORWARD)
+	mesh_node.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	mesh_node.material_override = material
+	visual_root.add_child(mesh_node)
 
 func _build_camera() -> void:
 	camera_pivot = Node3D.new()
@@ -478,7 +528,7 @@ func _physics_process(delta: float) -> void:
 	if direction.length() > 0.01:
 		velocity.x = direction.x * SPEED
 		velocity.z = direction.z * SPEED
-		rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), delta * 8.0)
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, SPEED * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, SPEED * 5.0 * delta)
@@ -487,12 +537,12 @@ func _physics_process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.45:
+		if event.pressed and event.position.x > get_viewport().get_visible_rect().size.x * 0.55:
 			look_touch_id = event.index
 			last_touch_position = event.position
 		elif not event.pressed and event.index == look_touch_id:
 			look_touch_id = -1
-	elif event is InputEventScreenDrag and event.index == look_touch_id:
+	elif event is InputEventScreenDrag and event.index == look_touch_id and event.position.x > get_viewport().get_visible_rect().size.x * 0.50:
 		var drag_delta: Vector2 = event.position - last_touch_position
 		last_touch_position = event.position
 		camera_pivot.rotation.y -= drag_delta.x * 0.006
