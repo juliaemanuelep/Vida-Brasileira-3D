@@ -71,12 +71,15 @@ func _build_character() -> void:
 	pants.roughness = 0.9
 	var hair := StandardMaterial3D.new()
 	hair.albedo_color = Color(0.07, 0.045, 0.03)
+	var eyes := StandardMaterial3D.new()
+	eyes.albedo_color = Color(0.025, 0.02, 0.018)
+	eyes.roughness = 0.35
 
 	_add_character_capsule("Tronco", Vector3(0, 1.12, 0), 0.29, 0.72, shirt)
 	_add_character_sphere("Cabeca", Vector3(0, 1.78, 0), 0.23, skin)
 	_add_character_sphere("Cabelo", Vector3(0, 1.91, -0.015), 0.235, hair)
-	_add_character_sphere("OlhoEsquerdo", Vector3(-0.078, 1.80, 0.205), 0.026, Color(0.025, 0.02, 0.018))
-	_add_character_sphere("OlhoDireito", Vector3(0.078, 1.80, 0.205), 0.026, Color(0.025, 0.02, 0.018))
+	_add_character_sphere("OlhoEsquerdo", Vector3(-0.078, 1.80, 0.205), 0.026, eyes)
+	_add_character_sphere("OlhoDireito", Vector3(0.078, 1.80, 0.205), 0.026, eyes)
 	_add_character_sphere("Nariz", Vector3(0, 1.735, 0.225), 0.035, skin)
 	var shoe_material := StandardMaterial3D.new()
 	shoe_material.albedo_color = Color(0.045, 0.05, 0.06)
