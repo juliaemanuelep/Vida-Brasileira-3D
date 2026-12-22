@@ -642,13 +642,12 @@ func _open_update_page() -> void:
 		OS.shell_open(UPDATE_APK_URL)
 		status_label.text = "O download interno está disponível na versão Android."
 		return
-	if not Engine.has_singleton("AndroidRuntime") or not Engine.has_singleton("JavaClassWrapper"):
+	if not Engine.has_singleton("AndroidRuntime"):
 		status_label.text = "Não foi possível iniciar o serviço de atualização neste Android."
 		return
 	var android_runtime = Engine.get_singleton("AndroidRuntime")
-	var java_wrapper = Engine.get_singleton("JavaClassWrapper")
-	var Uri = java_wrapper.wrap("android.net.Uri")
-	var Request = java_wrapper.wrap("android.app.DownloadManager$Request")
+	var Uri = JavaClassWrapper.wrap("android.net.Uri")
+	var Request = JavaClassWrapper.wrap("android.app.DownloadManager$Request")
 	var context = android_runtime.getApplicationContext()
 	update_download_manager = context.getSystemService("download")
 	var request = Request.Request(Uri.parse(UPDATE_APK_URL))
@@ -677,9 +676,8 @@ func _check_update_download() -> void:
 		update_is_downloading = false
 		status_label.text = "Não foi possível acompanhar o download."
 		return
-	var java_wrapper = Engine.get_singleton("JavaClassWrapper")
-	var DownloadManager = java_wrapper.wrap("android.app.DownloadManager")
-	var Query = java_wrapper.wrap("android.app.DownloadManager$Query")
+	var DownloadManager = JavaClassWrapper.wrap("android.app.DownloadManager")
+	var Query = JavaClassWrapper.wrap("android.app.DownloadManager$Query")
 	var query = Query.Query()
 	query.setFilterById(update_download_id)
 	var cursor = update_download_manager.query(query)
@@ -706,10 +704,9 @@ func _check_update_download() -> void:
 
 func _open_downloaded_apk() -> void:
 	var android_runtime = Engine.get_singleton("AndroidRuntime")
-	var java_wrapper = Engine.get_singleton("JavaClassWrapper")
-	var Intent = java_wrapper.wrap("android.content.Intent")
-	var Settings = java_wrapper.wrap("android.provider.Settings")
-	var Uri = java_wrapper.wrap("android.net.Uri")
+	var Intent = JavaClassWrapper.wrap("android.content.Intent")
+	var Settings = JavaClassWrapper.wrap("android.provider.Settings")
+	var Uri = JavaClassWrapper.wrap("android.net.Uri")
 	var activity = android_runtime.getActivity()
 	var package_name = activity.getPackageName()
 	if android_runtime.getApplicationContext().getPackageManager().canRequestPackageInstalls() == false:
