@@ -434,6 +434,7 @@ func _work() -> void:
 	work_action_timer = 4.0
 	work_animation_time = 0.0
 	work_button.disabled = true
+	work_button.text = "TRABALHANDO..."
 	interaction_button.disabled = true
 	status_label.text = "Você está trabalhando... aguarde terminar a tarefa."
 	_save_game()
@@ -453,6 +454,7 @@ func _finish_work_action() -> void:
 	pending_work_reward = 0
 	work_button.disabled = false
 	interaction_button.disabled = false
+	work_button.text = "TRABALHAR  +R$ 60" if pending_work_type == "kiosk" else "FAZER ENTREGA  +R$ 90"
 	_update_life_hud()
 	_save_game()
 
@@ -821,8 +823,10 @@ func _physics_process(delta: float) -> void:
 	if is_instance_valid(work_button):
 		var near_work := global_position.distance_to(work_position) < 4.0
 		var near_delivery := global_position.distance_to(delivery_position) < 4.0
-		work_button.visible = near_work
-		if near_work:
+		work_button.visible = near_work or (near_delivery and work_in_progress)
+		if work_in_progress:
+			work_button.text = "TRABALHANDO..."
+		elif near_work:
 			current_work_type = "kiosk"
 			work_button.text = "AGUARDE %.0f s" % work_cooldown if work_cooldown > 0.0 else "TRABALHAR  +R$ 60"
 		elif near_delivery:
