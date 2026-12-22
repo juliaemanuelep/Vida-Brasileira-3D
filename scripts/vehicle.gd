@@ -85,14 +85,17 @@ func _build_camera() -> void:
 func _build_controls() -> void:
 	vehicle_hud = CanvasLayer.new()
 	vehicle_hud.name = "ControlesDoCarro"
+	vehicle_hud.layer = 21
 	add_child(vehicle_hud)
 	var root := Control.new()
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	vehicle_hud.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var joystick := Control.new()
 	joystick.set_script(JOYSTICK_SCRIPT)
+	joystick.custom_minimum_size = Vector2(150.0, 150.0)
+	joystick.z_index = 30
 	joystick.anchor_left = 0.0
 	joystick.anchor_top = 1.0
 	joystick.anchor_right = 0.0
@@ -106,6 +109,8 @@ func _build_controls() -> void:
 
 	exit_button = Button.new()
 	exit_button.text = "SAIR DO CARRO"
+	exit_button.z_index = 31
+	exit_button.focus_mode = Control.FOCUS_NONE
 	exit_button.anchor_left = 1.0
 	exit_button.anchor_right = 1.0
 	exit_button.anchor_top = 1.0
@@ -119,6 +124,7 @@ func _build_controls() -> void:
 
 	speed_label = Label.new()
 	speed_label.position = Vector2(24, 22)
+	speed_label.z_index = 31
 	speed_label.add_theme_font_size_override("font_size", 20)
 	speed_label.add_theme_color_override("font_color", Color(1, 1, 1))
 	root.add_child(speed_label)
