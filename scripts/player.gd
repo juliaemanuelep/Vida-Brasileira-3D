@@ -562,13 +562,16 @@ func _make_button_style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _animate_walk(moving: bool) -> void:
-	if not is_instance_valid(left_leg):
+	if not is_instance_valid(left_leg) or not is_instance_valid(right_leg):
 		return
-	var swing := sin(walk_time) * 0.48 if moving else 0.0
-	left_leg.rotation.x = swing
-	right_leg.rotation.x = -swing
-	left_arm.rotation.x = -swing * 0.72
-	right_arm.rotation.x = swing * 0.72
+	var swing := sin(walk_time) * 0.42 if moving else 0.0
+	var idle_breath := sin(Time.get_ticks_msec() * 0.0018) * 0.008
+	left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, 0.35)
+	right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, 0.35)
+	left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * 0.78, 0.35)
+	right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.78, 0.35)
+	visual_root.position.y = sin(walk_time * 2.0) * 0.035 if moving else idle_breath
+	visual_root.rotation.z = lerpf(visual_root.rotation.z, -move_vector.x * 0.035 if moving else 0.0, 0.18)
 
 func _on_joystick_changed(value: Vector2) -> void:
 	move_vector = value
