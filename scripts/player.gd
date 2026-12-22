@@ -155,7 +155,7 @@ func _install_humanoid_model(target: Node3D, model_scale: float) -> bool:
 	var skeleton := _find_skeleton(model)
 	humanoid_skeleton = skeleton
 	if skeleton != null:
-		for bone_name in ["thigh_l", "thigh_r", "upperarm_l", "upperarm_r"]:
+		for bone_name in ["thigh_l", "thigh_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "neck_01", "Head"]:
 			var bone_index := skeleton.find_bone(bone_name)
 			if bone_index >= 0:
 				humanoid_bones[bone_name] = bone_index
@@ -620,6 +620,11 @@ func _animate_walk(moving: bool, delta: float) -> void:
 				"thigh_r": angle = -gait
 				"upperarm_l": angle = -gait * 0.65
 				"upperarm_r": angle = gait * 0.65
+				"lowerarm_l": angle = -0.08 + gait * 0.12
+				"lowerarm_r": angle = -0.08 - gait * 0.12
+				"spine_02": angle = sin(idle_time * 1.8) * 0.012 if not moving else 0.0
+				"neck_01": angle = sin(idle_time * 1.25) * 0.018
+				"Head": angle = sin(idle_time * 1.25 + 0.5) * 0.012
 			humanoid_skeleton.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, angle))
 
 func _on_joystick_changed(value: Vector2) -> void:

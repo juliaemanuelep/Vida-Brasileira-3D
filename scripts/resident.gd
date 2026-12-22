@@ -83,11 +83,46 @@ func _install_humanoid_model() -> bool:
 	visual_root.add_child(model)
 	humanoid_skeleton = _find_skeleton(model)
 	if humanoid_skeleton != null:
-		for bone_name in ["thigh_l", "thigh_r", "upperarm_l", "upperarm_r"]:
+		for bone_name in ["thigh_l", "thigh_r", "upperarm_l", "upperarm_r", "lowerarm_l", "lowerarm_r", "spine_02", "neck_01", "Head"]:
 			var bone_index := humanoid_skeleton.find_bone(bone_name)
 			if bone_index >= 0:
 				humanoid_bones[bone_name] = bone_index
+	_apply_resident_appearance(model)
 	return true
+
+func _apply_resident_appearance(model: Node3D) -> void:
+	var palette := [
+		resident_color,
+		Color(0.12, 0.34, 0.52),
+		Color(0.48, 0.20, 0.16),
+		Color(0.20, 0.38, 0.24),
+		Color(0.34, 0.28, 0.48)
+	]
+	var variant := int(get_instance_id() % palette.size())
+	for node in _collect_meshes(model):
+		var mesh_node := node as MeshInstance3D
+		if mesh_node == null:
+			continue
+		if mesh_node.name == "SuperHero_Male":
+			var clothing := StandardMaterial3D.new()
+			clothing.albedo_color = palette[variant]
+			clothing.roughness = 0.86
+			mesh_node.material_override = clothing
+		elif mesh_node.name == "Face":
+			var skin := StandardMaterial3D.new()
+			skin.albedo_color = Color(0.62, 0.39, 0.27).lerp(resident_color, 0.16)
+			skin.roughness = 0.9
+			mesh_node.material_override = skin
+	var height_variation := 0.94 + float((get_instance_id() / 7) % 13) / 100.0
+	model.scale = Vector3(0.88, 0.88 * height_variation, 0.88)
+
+func _collect_meshes(node: Node) -> Array[Node]:
+	var found: Array[Node] = []
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			found.append(child)
+		found.append_array(_collect_meshes(child))
+	return found
 
 func _find_skeleton(node: Node) -> Skeleton3D:
 	if node is Skeleton3D:
@@ -180,6 +215,11 @@ func _physics_process(delta: float) -> void:
 				"thigh_r": angle = -swing
 				"upperarm_l": angle = -swing * 0.65
 				"upperarm_r": angle = swing * 0.65
+				"lowerarm_l": angle = -0.08 + swing * 0.10
+				"lowerarm_r": angle = -0.08 - swing * 0.10
+				"spine_02": angle = breath * 0.7 if not moving else 0.0
+				"neck_01": angle = sin(idle_time * 1.2) * 0.018
+				"Head": angle = sin(idle_time * 1.2 + 0.5) * 0.012
 			humanoid_skeleton.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, angle))
 	if not is_on_floor():
 		velocity.y -= gravity * delta
