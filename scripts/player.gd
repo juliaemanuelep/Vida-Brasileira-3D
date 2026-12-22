@@ -61,49 +61,79 @@ func _build_character() -> void:
 	add_child(visual_root)
 
 	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.72, 0.48, 0.34)
-	skin.roughness = 0.82
+	skin.albedo_color = Color(0.57, 0.36, 0.25)
+	skin.roughness = 0.88
 	var shirt := StandardMaterial3D.new()
-	shirt.albedo_color = Color(0.08, 0.25, 0.38)
-	shirt.roughness = 0.94
+	shirt.albedo_color = Color(0.055, 0.19, 0.29)
+	shirt.roughness = 0.92
+	var shirt_detail := StandardMaterial3D.new()
+	shirt_detail.albedo_color = Color(0.09, 0.29, 0.40)
+	shirt_detail.roughness = 0.9
 	var pants := StandardMaterial3D.new()
-	pants.albedo_color = Color(0.10, 0.12, 0.16)
-	pants.roughness = 0.9
+	pants.albedo_color = Color(0.075, 0.09, 0.12)
+	pants.roughness = 0.94
 	var hair := StandardMaterial3D.new()
-	hair.albedo_color = Color(0.07, 0.045, 0.03)
+	hair.albedo_color = Color(0.035, 0.024, 0.018)
+	hair.roughness = 0.95
 	var eyes := StandardMaterial3D.new()
-	eyes.albedo_color = Color(0.025, 0.02, 0.018)
-	eyes.roughness = 0.35
-
-	_add_character_capsule("Tronco", Vector3(0, 1.18, 0), 0.255, 0.88, shirt)
-	_add_character_capsule("Pescoco", Vector3(0, 1.62, 0), 0.095, 0.20, skin)
-	_add_character_sphere("Cabeca", Vector3(0, 1.83, 0), 0.215, skin)
-	_add_character_sphere("CabeloTopo", Vector3(0, 1.985, -0.025), 0.218, hair)
-	_add_character_sphere("CabeloTraseiro", Vector3(0, 1.86, -0.145), 0.17, hair)
-	_add_character_sphere("Franja", Vector3(0, 1.94, 0.145), 0.105, hair)
-	_add_character_sphere("OrelhaEsquerda", Vector3(-0.207, 1.82, 0), 0.052, skin)
-	_add_character_sphere("OrelhaDireita", Vector3(0.207, 1.82, 0), 0.052, skin)
-	_add_character_sphere("OlhoEsquerdo", Vector3(-0.075, 1.85, 0.19), 0.018, eyes)
-	_add_character_sphere("OlhoDireito", Vector3(0.075, 1.85, 0.19), 0.018, eyes)
-	_add_character_sphere("Nariz", Vector3(0, 1.79, 0.205), 0.032, skin)
+	eyes.albedo_color = Color(0.018, 0.014, 0.012)
+	eyes.roughness = 0.4
+	var white := StandardMaterial3D.new()
+	white.albedo_color = Color(0.88, 0.84, 0.76)
 	var shoe_material := StandardMaterial3D.new()
-	shoe_material.albedo_color = Color(0.035, 0.04, 0.05)
-	_add_character_box("TenisEsquerdo", Vector3(-0.15, 0.085, 0.105), Vector3(0.27, 0.17, 0.43), shoe_material)
-	_add_character_box("TenisDireito", Vector3(0.15, 0.085, 0.105), Vector3(0.27, 0.17, 0.43), shoe_material)
-	var sleeve_material := shirt
-	left_arm = _add_character_limb("BracoEsquerdo", Vector3(-0.27, 1.48, 0), Vector3(-0.39, 0.82, 0), 0.105, sleeve_material)
-	right_arm = _add_character_limb("BracoDireito", Vector3(0.27, 1.48, 0), Vector3(0.39, 0.82, 0), 0.105, sleeve_material)
-	_add_character_sphere("MaoEsquerda", Vector3(-0.39, 0.75, 0), 0.075, skin)
-	_add_character_sphere("MaoDireita", Vector3(0.39, 0.75, 0), 0.075, skin)
-	left_leg = _add_character_limb("PernaEsquerda", Vector3(-0.15, 0.78, 0), Vector3(-0.15, 0.16, 0), 0.12, pants)
-	right_leg = _add_character_limb("PernaDireita", Vector3(0.15, 0.78, 0), Vector3(0.15, 0.16, 0), 0.12, pants)
+	shoe_material.albedo_color = Color(0.025, 0.03, 0.038)
+	shoe_material.roughness = 0.72
+	var belt_material := StandardMaterial3D.new()
+	belt_material.albedo_color = Color(0.12, 0.075, 0.045)
+	belt_material.roughness = 0.8
+
+	# Silhueta mais natural: tronco, ombros e cintura com volumes separados.
+	_add_character_capsule("Tronco", Vector3(0, 1.20, 0), 0.235, 0.78, shirt)
+	_add_character_sphere("Ombros", Vector3(0, 1.49, 0), 0.255, shirt)
+	_add_character_capsule("Pescoco", Vector3(0, 1.66, 0), 0.078, 0.17, skin)
+	_add_character_sphere("Cabeca", Vector3(0, 1.88, 0.015), 0.188, skin)
+	_add_character_sphere("Queixo", Vector3(0, 1.79, 0.075), 0.105, skin)
+
+	# Cabelo com laterais, nuca e topo definidos.
+	_add_character_sphere("CabeloTopo", Vector3(0, 2.015, -0.025), 0.193, hair)
+	_add_character_sphere("CabeloNuca", Vector3(0, 1.88, -0.125), 0.155, hair)
+	_add_character_sphere("CabeloLateralE", Vector3(-0.16, 1.91, -0.015), 0.075, hair)
+	_add_character_sphere("CabeloLateralD", Vector3(0.16, 1.91, -0.015), 0.075, hair)
+	_add_character_sphere("Franja", Vector3(0, 1.99, 0.135), 0.105, hair)
+	_add_character_sphere("OrelhaEsquerda", Vector3(-0.184, 1.86, 0.01), 0.038, skin)
+	_add_character_sphere("OrelhaDireita", Vector3(0.184, 1.86, 0.01), 0.038, skin)
+
+	# Rosto discreto, com olhos, sobrancelhas, nariz e boca.
+	_add_character_sphere("OlhoEsquerdo", Vector3(-0.064, 1.895, 0.184), 0.014, eyes)
+	_add_character_sphere("OlhoDireito", Vector3(0.064, 1.895, 0.184), 0.014, eyes)
+	_add_character_box("SobrancelhaEsquerda", Vector3(-0.064, 1.928, 0.18), Vector3(0.047, 0.012, 0.018), hair)
+	_add_character_box("SobrancelhaDireita", Vector3(0.064, 1.928, 0.18), Vector3(0.047, 0.012, 0.018), hair)
+	_add_character_sphere("Nariz", Vector3(0, 1.865, 0.205), 0.022, skin)
+	_add_character_box("Boca", Vector3(0, 1.815, 0.181), Vector3(0.052, 0.009, 0.012), eyes)
+
+	# Acabamento da roupa: gola, costuras, cintura, cinto e bolsos.
+	_add_character_box("GolaFrente", Vector3(0, 1.565, 0.205), Vector3(0.13, 0.07, 0.035), shirt_detail)
+	_add_character_box("FaixaCintura", Vector3(0, 0.88, 0), Vector3(0.39, 0.10, 0.34), pants)
+	_add_character_box("Cinto", Vector3(0, 0.925, 0.012), Vector3(0.405, 0.045, 0.355), belt_material)
+	_add_character_box("Fivela", Vector3(0, 0.925, 0.195), Vector3(0.065, 0.052, 0.018), white)
+	_add_character_box("BolsoEsquerdo", Vector3(-0.115, 1.18, 0.218), Vector3(0.085, 0.12, 0.018), shirt_detail)
+	_add_character_box("BolsoDireito", Vector3(0.115, 1.18, 0.218), Vector3(0.085, 0.12, 0.018), shirt_detail)
+	_add_character_box("TenisEsquerdo", Vector3(-0.145, 0.085, 0.105), Vector3(0.235, 0.15, 0.38), shoe_material)
+	_add_character_box("TenisDireito", Vector3(0.145, 0.085, 0.105), Vector3(0.235, 0.15, 0.38), shoe_material)
+
+	left_arm = _add_character_limb("BracoEsquerdo", Vector3(-0.27, 1.48, 0), Vector3(-0.39, 0.84, 0), 0.085, shirt)
+	right_arm = _add_character_limb("BracoDireito", Vector3(0.27, 1.48, 0), Vector3(0.39, 0.84, 0), 0.085, shirt)
+	_add_character_sphere("MaoEsquerda", Vector3(-0.39, 0.76, 0), 0.061, skin)
+	_add_character_sphere("MaoDireita", Vector3(0.39, 0.76, 0), 0.061, skin)
+	left_leg = _add_character_limb("PernaEsquerda", Vector3(-0.13, 0.82, 0), Vector3(-0.145, 0.18, 0), 0.105, pants)
+	right_leg = _add_character_limb("PernaDireita", Vector3(0.13, 0.82, 0), Vector3(0.145, 0.18, 0), 0.105, pants)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
-	shape.radius = 0.34
-	shape.height = 1.8
+	shape.radius = 0.31
+	shape.height = 1.85
 	collision.shape = shape
-	collision.position.y = 0.9
+	collision.position.y = 0.93
 	add_child(collision)
 
 func _add_character_capsule(label: String, pos: Vector3, radius: float, height: float, material: Material) -> void:
