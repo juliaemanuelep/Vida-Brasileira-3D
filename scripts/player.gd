@@ -75,23 +75,28 @@ func _build_character() -> void:
 	eyes.albedo_color = Color(0.025, 0.02, 0.018)
 	eyes.roughness = 0.35
 
-	_add_character_capsule("Tronco", Vector3(0, 1.18, 0), 0.235, 0.92, shirt)
-	_add_character_capsule("Pescoco", Vector3(0, 1.62, 0), 0.09, 0.22, skin)
-	_add_character_sphere("Cabeca", Vector3(0, 1.83, 0), 0.205, skin)
-	_add_character_sphere("Cabelo", Vector3(0, 1.96, -0.015), 0.21, hair)
-	_add_character_sphere("OlhoEsquerdo", Vector3(-0.072, 1.84, 0.181), 0.022, eyes)
-	_add_character_sphere("OlhoDireito", Vector3(0.072, 1.84, 0.181), 0.022, eyes)
-	_add_character_sphere("Nariz", Vector3(0, 1.785, 0.198), 0.028, skin)
+	_add_character_capsule("Tronco", Vector3(0, 1.18, 0), 0.255, 0.88, shirt)
+	_add_character_capsule("Pescoco", Vector3(0, 1.62, 0), 0.095, 0.20, skin)
+	_add_character_sphere("Cabeca", Vector3(0, 1.83, 0), 0.215, skin)
+	_add_character_sphere("CabeloTopo", Vector3(0, 1.985, -0.025), 0.218, hair)
+	_add_character_sphere("CabeloTraseiro", Vector3(0, 1.86, -0.145), 0.17, hair)
+	_add_character_sphere("Franja", Vector3(0, 1.94, 0.145), 0.105, hair)
+	_add_character_sphere("OrelhaEsquerda", Vector3(-0.207, 1.82, 0), 0.052, skin)
+	_add_character_sphere("OrelhaDireita", Vector3(0.207, 1.82, 0), 0.052, skin)
+	_add_character_sphere("OlhoEsquerdo", Vector3(-0.075, 1.85, 0.19), 0.018, eyes)
+	_add_character_sphere("OlhoDireito", Vector3(0.075, 1.85, 0.19), 0.018, eyes)
+	_add_character_sphere("Nariz", Vector3(0, 1.79, 0.205), 0.032, skin)
 	var shoe_material := StandardMaterial3D.new()
-	shoe_material.albedo_color = Color(0.045, 0.05, 0.06)
-	_add_character_box("TenisEsquerdo", Vector3(-0.14, 0.075, 0.09), Vector3(0.25, 0.15, 0.40), shoe_material)
-	_add_character_box("TenisDireito", Vector3(0.14, 0.075, 0.09), Vector3(0.25, 0.15, 0.40), shoe_material)
-	left_arm = _add_character_limb("BracoEsquerdo", Vector3(-0.27, 1.48, 0), Vector3(-0.37, 0.78, 0), 0.085, shirt)
-	right_arm = _add_character_limb("BracoDireito", Vector3(0.27, 1.48, 0), Vector3(0.37, 0.78, 0), 0.085, shirt)
-	_add_character_sphere("MaoEsquerda", Vector3(-0.37, 0.73, 0), 0.09, skin)
-	_add_character_sphere("MaoDireita", Vector3(0.37, 0.73, 0), 0.09, skin)
-	left_leg = _add_character_limb("PernaEsquerda", Vector3(-0.14, 0.78, 0), Vector3(-0.14, 0.13, 0), 0.105, pants)
-	right_leg = _add_character_limb("PernaDireita", Vector3(0.14, 0.78, 0), Vector3(0.14, 0.13, 0), 0.105, pants)
+	shoe_material.albedo_color = Color(0.035, 0.04, 0.05)
+	_add_character_box("TenisEsquerdo", Vector3(-0.15, 0.085, 0.105), Vector3(0.27, 0.17, 0.43), shoe_material)
+	_add_character_box("TenisDireito", Vector3(0.15, 0.085, 0.105), Vector3(0.27, 0.17, 0.43), shoe_material)
+	var sleeve_material := shirt
+	left_arm = _add_character_limb("BracoEsquerdo", Vector3(-0.27, 1.48, 0), Vector3(-0.39, 0.82, 0), 0.105, sleeve_material)
+	right_arm = _add_character_limb("BracoDireito", Vector3(0.27, 1.48, 0), Vector3(0.39, 0.82, 0), 0.105, sleeve_material)
+	_add_character_sphere("MaoEsquerda", Vector3(-0.39, 0.75, 0), 0.075, skin)
+	_add_character_sphere("MaoDireita", Vector3(0.39, 0.75, 0), 0.075, skin)
+	left_leg = _add_character_limb("PernaEsquerda", Vector3(-0.15, 0.78, 0), Vector3(-0.15, 0.16, 0), 0.12, pants)
+	right_leg = _add_character_limb("PernaDireita", Vector3(0.15, 0.78, 0), Vector3(0.15, 0.16, 0), 0.12, pants)
 
 	var collision := CollisionShape3D.new()
 	var shape := CapsuleShape3D.new()
@@ -136,10 +141,9 @@ func _add_character_box(label: String, pos: Vector3, dimensions: Vector3, materi
 func _add_character_limb(label: String, from: Vector3, to: Vector3, radius: float, material: Material) -> MeshInstance3D:
 	var mesh_node := MeshInstance3D.new()
 	mesh_node.name = label
-	var mesh := CylinderMesh.new()
-	mesh.top_radius = radius
-	mesh.bottom_radius = radius * 1.08
-	mesh.height = from.distance_to(to)
+	var mesh := CapsuleMesh.new()
+	mesh.radius = radius
+	mesh.height = from.distance_to(to) + radius * 1.7
 	mesh_node.mesh = mesh
 	mesh_node.position = (from + to) * 0.5
 	mesh_node.look_at(mesh_node.position + (to - from).normalized(), Vector3.FORWARD)
