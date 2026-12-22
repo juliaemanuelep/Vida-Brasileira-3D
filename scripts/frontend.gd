@@ -517,20 +517,21 @@ func _page_careers() -> void:
 	grid.add_theme_constant_override("h_separation", 12)
 	grid.add_theme_constant_override("v_separation", 12)
 	page_host.add_child(grid)
-	grid.add_child(_career_card("CULINÁRIA", "Auxiliar · Cozinheiro · Chef · Chef executivo", "Habilidade: Culinária", "$ 900 / semana"))
-	grid.add_child(_career_card("TECNOLOGIA", "Suporte · Técnico · Desenvolvedor · Especialista", "Habilidade: Tecnologia", "$ 1.100 / semana"))
-	grid.add_child(_career_card("ARTES", "Assistente · Artista · Criador · Diretor criativo", "Habilidade: Criatividade", "$ 850 / semana"))
+	grid.add_child(_career_card("CULINÁRIA", "Auxiliar · Cozinheiro · Chef · Chef executivo", "Habilidade: Culinária", "$ 900 / semana", "job:cooking"))
+	grid.add_child(_career_card("TECNOLOGIA", "Suporte · Técnico · Desenvolvedor · Especialista", "Habilidade: Tecnologia", "$ 1.100 / semana", "job:technology"))
+	grid.add_child(_career_card("ARTES", "Assistente · Artista · Criador · Diretor criativo", "Habilidade: Criatividade", "$ 850 / semana", "job:arts"))
 	var row := _columns()
 	row[0].add_child(_card("DESEMPENHO NO TRABALHO", "Pontualidade · Humor · Habilidade · Relação com colegas", MINT))
 	row[1].add_child(_card("ESCOLHAS NO EXPEDIENTE", "Ajudar colega  ·  Fazer hora extra  ·  Aprender uma técnica", ACCENT))
 	page_host.add_child(_button("VOLTAR AO CELULAR", "celular"))
 
-func _career_card(name: String, ranks: String, skill: String, salary: String) -> PanelContainer:
+func _career_card(name: String, ranks: String, skill: String, salary: String, action: String) -> PanelContainer:
 	var p := _card(name, ranks, ACCENT)
 	var box := p.get_child(0) as VBoxContainer
 	box.add_child(_label(skill, 13, MINT))
 	box.add_child(_label("Salário inicial: " + salary, 13, INK))
 	box.add_child(_label("Desempenho: ▰▰▰▱▱", 12, MUTED))
+	box.add_child(_button("ESCOLHER CARREIRA", action, true))
 	return p
 
 func _page_options() -> void:
