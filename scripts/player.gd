@@ -632,7 +632,7 @@ func _on_joystick_changed(value: Vector2) -> void:
 	move_vector = value
 
 const UPDATE_APK_URL := "https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/download/android-latest/VidaBrasileira3D.apk"
-var update_download_manager: JavaObject
+var update_download_manager
 var update_download_id: int = -1
 var update_poll_timer := 0.0
 var update_is_downloading := false
