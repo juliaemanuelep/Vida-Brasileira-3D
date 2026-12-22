@@ -1125,7 +1125,7 @@ func _save_game() -> void:
 func _load_game() -> void:
 	var save := ConfigFile.new()
 	var result := save.load(SAVE_PATH)
- 	if result != OK:
+	if result != OK:
 		_update_life_hud()
 		return
 	character_created = bool(save.get_value("player", "character_created", false))
