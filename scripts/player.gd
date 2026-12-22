@@ -996,14 +996,14 @@ func _on_appearance_selected(index: int, key: String) -> void:
 	_apply_appearance()
 
 func _apply_appearance() -> void:
-	var skin_colors := [Color(0.88, 0.68, 0.52), Color(0.57, 0.36, 0.25), Color(0.30, 0.17, 0.12)]
-	var hair_colors := [Color(0.035, 0.024, 0.018), Color(0.20, 0.095, 0.045), Color(0.72, 0.53, 0.24), Color(0.48, 0.12, 0.055)]
-	var shirt_colors := [Color(0.055, 0.19, 0.29), Color(0.82, 0.82, 0.78), Color(0.55, 0.08, 0.10), Color(0.10, 0.34, 0.20)]
-	var pants_colors := [Color(0.075, 0.09, 0.12), Color(0.12, 0.22, 0.38), Color(0.48, 0.36, 0.23)]
-	var skin := skin_colors[clampi(int(appearance.get("skin", 1)), 0, skin_colors.size() - 1)]
-	var hair := hair_colors[clampi(int(appearance.get("hair_color", 0)), 0, hair_colors.size() - 1)]
-	var shirt := shirt_colors[clampi(int(appearance.get("shirt", 0)), 0, shirt_colors.size() - 1)]
-	var pants := pants_colors[clampi(int(appearance.get("pants", 0)), 0, pants_colors.size() - 1)]
+	var skin_colors: Array[Color] = [Color(0.88, 0.68, 0.52), Color(0.57, 0.36, 0.25), Color(0.30, 0.17, 0.12)]
+	var hair_colors: Array[Color] = [Color(0.035, 0.024, 0.018), Color(0.20, 0.095, 0.045), Color(0.72, 0.53, 0.24), Color(0.48, 0.12, 0.055)]
+	var shirt_colors: Array[Color] = [Color(0.055, 0.19, 0.29), Color(0.82, 0.82, 0.78), Color(0.55, 0.08, 0.10), Color(0.10, 0.34, 0.20)]
+	var pants_colors: Array[Color] = [Color(0.075, 0.09, 0.12), Color(0.12, 0.22, 0.38), Color(0.48, 0.36, 0.23)]
+	var skin: Color = skin_colors[clampi(int(appearance.get("skin", 1)), 0, skin_colors.size() - 1)]
+	var hair: Color = hair_colors[clampi(int(appearance.get("hair_color", 0)), 0, hair_colors.size() - 1)]
+	var shirt: Color = shirt_colors[clampi(int(appearance.get("shirt", 0)), 0, shirt_colors.size() - 1)]
+	var pants: Color = pants_colors[clampi(int(appearance.get("pants", 0)), 0, pants_colors.size() - 1)]
 	_apply_material_category(visual_root, ["skin", "body", "face"], skin)
 	_apply_material_category(visual_root, ["hair"], hair)
 	_apply_material_category(visual_root, ["shirt", "top", "cloth"], shirt)
