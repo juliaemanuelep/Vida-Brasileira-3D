@@ -24,13 +24,29 @@ func _build_environment() -> void:
 	sky.sky_material = sky_material
 	environment.sky = sky
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.ambient_light_energy = 0.72
+	environment.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.tonemap_exposure = 1.05
+	environment.tonemap_white = 5.0
+	environment.fog_enabled = true
+	environment.fog_light_color = Color(0.68, 0.76, 0.82)
+	environment.fog_density = 0.0018
+	environment.fog_sun_scatter = 0.18
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.04
+	environment.adjustment_contrast = 1.08
+	environment.adjustment_saturation = 1.12
 	world.environment = environment
 	add_child(world)
 
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-48, -32, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 1.35
+	sun.light_color = Color(1.0, 0.91, 0.78)
+	sun.shadow_enabled = true
+	sun.directional_shadow_max_distance = 85.0
+	sun.directional_shadow_fade_start = 0.82
 	add_child(sun)
 
 func _build_city() -> void:
@@ -38,7 +54,12 @@ func _build_city() -> void:
 	_add_world_boundaries()
 	_add_box("Rua", Vector3(0, -0.06, 0), Vector3(12, 0.12, 100), Color(0.12, 0.13, 0.14), false)
 	_add_box("Calcada esquerda", Vector3(-8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.55, 0.54, 0.50), true)
-	_add_box("Calcada direita", Vector3(8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.55, 0.54, 0.50), true)
+	_add_box("Calcada direita", Vector3(8, 0.02, 0), Vector3(4, 0.2, 100), Color(0.62, 0.61, 0.57), true)
+	_add_box("Faixa de grama oeste", Vector3(-12.1, -0.02, 0), Vector3(4.0, 0.12, 100), Color(0.25, 0.38, 0.22), false)
+	_add_box("Faixa de grama leste", Vector3(12.1, -0.02, 0), Vector3(4.0, 0.12, 100), Color(0.25, 0.38, 0.22), false)
+	for z in range(-46, 50, 4):
+		_add_box("Junta calcada oeste", Vector3(-8.0, 0.126, float(z)), Vector3(3.9, 0.012, 0.035), Color(0.43, 0.44, 0.42), false)
+		_add_box("Junta calcada leste", Vector3(8.0, 0.126, float(z)), Vector3(3.9, 0.012, 0.035), Color(0.43, 0.44, 0.42), false)
 
 	for z in range(-42, 50, 8):
 		_add_box("Faixa", Vector3(0, 0.015, z), Vector3(0.16, 0.025, 3.2), Color(0.92, 0.89, 0.72), false)
@@ -227,7 +248,10 @@ func _add_workplace() -> void:
 
 func _add_building(pos: Vector3, wall_color: Color, height: float) -> void:
 	_add_box("Casa", pos + Vector3(0, height * 0.5, 0), Vector3(7, height, 8), wall_color, true)
+	_add_box("Fundacao da casa", pos + Vector3(0, 0.16, 0), Vector3(7.12, 0.32, 8.12), wall_color.darkened(0.28), false)
 	_add_box("Base da fachada", pos + Vector3(0, 0.22, 4.06), Vector3(7.05, 0.42, 0.16), wall_color.darkened(0.22), false)
+	_add_box("Piso da varanda", pos + Vector3(0, 0.12, 4.62), Vector3(3.8, 0.18, 1.2), Color(0.55, 0.52, 0.46), false)
+	_add_box("Marquise frontal", pos + Vector3(0, 3.45, 4.34), Vector3(4.2, 0.16, 0.72), wall_color.darkened(0.12), false)
 	_add_box("Faixa superior", pos + Vector3(0, height - 0.22, 4.08), Vector3(7.08, 0.22, 0.16), wall_color.lightened(0.18), false)
 	_add_box("Telhado", pos + Vector3(0, height + 0.25, 0), Vector3(7.5, 0.5, 8.5), Color(0.24, 0.13, 0.11), false)
 	_add_box("Beiral frontal", pos + Vector3(0, height + 0.12, 4.28), Vector3(7.6, 0.18, 0.38), Color(0.19, 0.11, 0.10), false)
@@ -253,7 +277,9 @@ func _add_box(label: String, pos: Vector3, dimensions: Vector3, color: Color, co
 	mesh_instance.mesh = mesh
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
-	material.roughness = 0.88
+	material.roughness = 0.92
+	material.metallic = 0.0
+	material.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 	mesh_instance.material_override = material
 	body.add_child(mesh_instance)
 	if collision:
