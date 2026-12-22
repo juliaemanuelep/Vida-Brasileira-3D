@@ -277,12 +277,19 @@ func _on_action(action: String) -> void:
 		"vida": show_page("vida")
 		"carreira": show_page("profissoes")
 		"celular": show_page("celular")
-		_: 
+		_:
 			if action.begins_with("sim:"):
 				var action_id := action.trim_prefix("sim:")
 				if not LifeSim.start_action(action_id):
 					_show_sim_notification("Não foi possível iniciar essa ação agora.")
 				_refresh_game_hud()
+			elif action.begins_with("job:"):
+				var job_id := action.trim_prefix("job:")
+				match job_id:
+					"cooking": LifeSim.set_career("Culinária", 900)
+					"technology": LifeSim.set_career("Tecnologia", 1100)
+					"arts": LifeSim.set_career("Artes", 850)
+				show_page("profissoes")
 
 func show_page(page: String) -> void:
 	current_page = page
