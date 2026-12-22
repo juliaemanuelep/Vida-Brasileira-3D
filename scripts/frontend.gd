@@ -403,8 +403,6 @@ func _page_game() -> void:
 	phone_bar.add_theme_constant_override("separation", 8)
 	page_host.add_child(phone_bar)
 	phone_bar.add_child(_button("▣  ABRIR CELULAR", "celular", true))
-	phone_bar.add_child(_button("♡  VIDA PESSOAL", "vida"))
-	phone_bar.add_child(_button("▤  CARREIRA", "carreira"))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 10)
 	page_host.add_child(columns)
