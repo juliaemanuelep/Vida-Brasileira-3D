@@ -21,6 +21,14 @@ func _ready() -> void:
 func _build_resident() -> void:
 	visual_root = Node3D.new()
 	add_child(visual_root)
+	# Mantém colisão e gravidade dos moradores com modelo GLB ou provisório.
+	var body_collision := CollisionShape3D.new()
+	var body_shape := CapsuleShape3D.new()
+	body_shape.radius = 0.28
+	body_shape.height = 1.65
+	body_collision.shape = body_shape
+	body_collision.position.y = 0.82
+	add_child(body_collision)
 	if _install_humanoid_model():
 		return
 	var skin := StandardMaterial3D.new()
@@ -62,13 +70,6 @@ func _build_resident() -> void:
 	right_leg = _add_limb("PernaDireita", Vector3(0.12, 0.68, 0), Vector3(0.13, 0.1, 0), 0.095, pants)
 	_add_box("TenisE", Vector3(-0.13, 0.075, 0.09), Vector3(0.20, 0.13, 0.31), shoes)
 	_add_box("TenisD", Vector3(0.13, 0.075, 0.09), Vector3(0.20, 0.13, 0.31), shoes)
-	var collision := CollisionShape3D.new()
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.28
-	shape.height = 1.65
-	collision.shape = shape
-	collision.position.y = 0.82
-	add_child(collision)
 
 func _install_humanoid_model() -> bool:
 	var packed := load("res://models/humanoid_character.glb") as PackedScene

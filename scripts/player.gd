@@ -62,6 +62,14 @@ func _build_character() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "ModeloVisual"
 	add_child(visual_root)
+	# A colisão física precisa existir mesmo quando o modelo GLB é carregado.
+	var body_collision := CollisionShape3D.new()
+	var body_shape := CapsuleShape3D.new()
+	body_shape.radius = 0.31
+	body_shape.height = 1.85
+	body_collision.shape = body_shape
+	body_collision.position.y = 0.93
+	add_child(body_collision)
 	if _install_humanoid_model(visual_root, 1.0):
 		return
 
@@ -133,13 +141,6 @@ func _build_character() -> void:
 	left_leg = _add_character_limb("PernaEsquerda", Vector3(-0.13, 0.82, 0), Vector3(-0.145, 0.18, 0), 0.105, pants)
 	right_leg = _add_character_limb("PernaDireita", Vector3(0.13, 0.82, 0), Vector3(0.145, 0.18, 0), 0.105, pants)
 
-	var collision := CollisionShape3D.new()
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.31
-	shape.height = 1.85
-	collision.shape = shape
-	collision.position.y = 0.93
-	add_child(collision)
 
 func _install_humanoid_model(target: Node3D, model_scale: float) -> bool:
 	var packed := load("res://models/humanoid_character.glb") as PackedScene
