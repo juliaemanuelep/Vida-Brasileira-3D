@@ -64,8 +64,8 @@ func _build_character() -> void:
 	skin.albedo_color = Color(0.72, 0.48, 0.34)
 	skin.roughness = 0.82
 	var shirt := StandardMaterial3D.new()
-	shirt.albedo_color = Color(0.10, 0.30, 0.52)
-	shirt.roughness = 0.88
+	shirt.albedo_color = Color(0.08, 0.25, 0.38)
+	shirt.roughness = 0.94
 	var pants := StandardMaterial3D.new()
 	pants.albedo_color = Color(0.10, 0.12, 0.16)
 	pants.roughness = 0.9
@@ -153,13 +153,13 @@ func _build_camera() -> void:
 	camera_pivot.position = Vector3(0, 1.55, 0)
 	add_child(camera_pivot)
 	var arm := SpringArm3D.new()
-	arm.spring_length = 6.0
-	arm.margin = 0.15
-	arm.rotation_degrees.x = -12
+	arm.spring_length = 6.4
+	arm.margin = 0.18
+	arm.rotation_degrees.x = -14
 	camera_pivot.add_child(arm)
 	var camera := Camera3D.new()
 	camera.current = true
-	camera.fov = 72.0
+	camera.fov = 68.0
 	arm.add_child(camera)
 
 func _build_mobile_controls() -> void:
@@ -326,14 +326,16 @@ func _make_stat_bar() -> ProgressBar:
 
 func _make_panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.045, 0.065, 0.88)
-	style.border_color = Color(0.20, 0.42, 0.58, 0.9)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(12)
-	style.content_margin_left = 12
-	style.content_margin_right = 12
-	style.content_margin_top = 9
-	style.content_margin_bottom = 9
+	style.bg_color = Color(0.018, 0.032, 0.048, 0.94)
+	style.border_color = Color(0.22, 0.48, 0.66, 0.88)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(16)
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.32)
+	style.shadow_size = 8
+	style.content_margin_left = 15
+	style.content_margin_right = 15
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
 	return style
 
 func _work() -> void:
