@@ -245,7 +245,7 @@ func _build_mobile_controls() -> void:
 
 	var update_button := Button.new()
 	update_button.name = "AtualizarJogo"
-	update_button.text = "ATUALIZAR"
+	update_button.text = "BAIXAR ATUALIZAÇÃO"
 	update_button.anchor_left = 1.0
 	update_button.anchor_right = 1.0
 	update_button.anchor_top = 0.0
@@ -582,8 +582,8 @@ func _on_joystick_changed(value: Vector2) -> void:
 	move_vector = value
 
 func _open_update_page() -> void:
-	OS.shell_open("https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/latest")
-	status_label.text = "Abrindo a página da versão mais recente."
+	OS.shell_open("https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/download/android-latest/VidaBrasileira3D.apk")
+	status_label.text = "Abrindo o download da atualização. Depois, confirme a instalação do APK no Android."
 
 func _request_jump() -> void:
 	jump_requested = true
