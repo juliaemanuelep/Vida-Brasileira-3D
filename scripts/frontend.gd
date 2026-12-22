@@ -39,6 +39,35 @@ class SceneIllustration extends Control:
 			draw_rect(Rect2(w * 0.46, h * 0.4, w * 0.3, h * 0.12), Color("#e4d7bd"), true, 12)
 			draw_rect(Rect2(w * 0.69, h * 0.15, w * 0.13, h * 0.23), Color("#d69b5f"))
 			draw_rect(Rect2(w * 0.72, h * 0.18, w * 0.07, h * 0.17), Color("#f5d89d"))
+		elif kind == "game_room":
+			var floor_poly := PackedVector2Array([Vector2(w * 0.08, h * 0.48), Vector2(w * 0.52, h * 0.18), Vector2(w * 0.94, h * 0.48), Vector2(w * 0.5, h * 0.92)])
+			draw_colored_polygon(floor_poly, Color("#b58e68"))
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.08, h * 0.48), Vector2(w * 0.52, h * 0.18), Vector2(w * 0.52, h * 0.02), Vector2(w * 0.08, h * 0.30)]), Color("#e8d9bd"))
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.52, h * 0.18), Vector2(w * 0.94, h * 0.48), Vector2(w * 0.94, h * 0.30), Vector2(w * 0.52, h * 0.02)]), Color("#d8c6a8"))
+			for i in range(4):
+				var x := w * (0.18 + i * 0.19)
+				draw_line(Vector2(x, h * 0.28), Vector2(x, h * 0.44), Color("#8bb5ae"), 5)
+			# Bancada de cozinha e armários
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.12, h * 0.47), Vector2(w * 0.48, h * 0.24), Vector2(w * 0.58, h * 0.31), Vector2(w * 0.22, h * 0.55)]), Color("#e9e2d5"))
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.22, h * 0.55), Vector2(w * 0.58, h * 0.31), Vector2(w * 0.58, h * 0.39), Vector2(w * 0.22, h * 0.63)]), Color("#b7a995"))
+			# Ilha central
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.38, h * 0.61), Vector2(w * 0.59, h * 0.48), Vector2(w * 0.79, h * 0.61), Vector2(w * 0.57, h * 0.76)]), Color("#eee9df"))
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.38, h * 0.61), Vector2(w * 0.57, h * 0.76), Vector2(w * 0.57, h * 0.84), Vector2(w * 0.38, h * 0.69)]), Color("#9d8068"))
+			draw_colored_polygon(PackedVector2Array([Vector2(w * 0.57, h * 0.76), Vector2(w * 0.79, h * 0.61), Vector2(w * 0.79, h * 0.69), Vector2(w * 0.57, h * 0.84)]), Color("#826a59"))
+			# Geladeira e fogão
+			draw_rect(Rect2(w * 0.78, h * 0.20, w * 0.10, h * 0.24), Color("#d9ddd8"), true, 6)
+			draw_line(Vector2(w * 0.83, h * 0.21), Vector2(w * 0.83, h * 0.42), Color("#87938e"), 3)
+			draw_rect(Rect2(w * 0.28, h * 0.34, w * 0.10, h * 0.08), Color("#3b4142"), true, 5)
+			for i in range(4):
+				draw_circle(Vector2(w * (0.30 + (i % 2) * 0.045), h * (0.36 + floor(i / 2) * 0.035)), 4, Color("#d9d1c0"))
+			# Três moradores estilizados no ambiente
+			for person in [[0.30,0.59,"#c17d55","#e4a45f"],[0.64,0.48,"#a96e4e","#82aaa4"],[0.48,0.78,"#d39a70","#d47c63"]]:
+				var px := w * float(person[0])
+				var py := h * float(person[1])
+				draw_ellipse(Vector2(px, py + h * 0.075), Vector2(w * 0.035, h * 0.018), Color("#5b5148"))
+				draw_circle(Vector2(px, py - h * 0.035), min(w, h) * 0.035, Color(str(person[2])))
+				draw_colored_polygon(PackedVector2Array([Vector2(px - w * 0.035, py + h * 0.005), Vector2(px + w * 0.035, py + h * 0.005), Vector2(px + w * 0.045, py + h * 0.12), Vector2(px - w * 0.045, py + h * 0.12)]), Color(str(person[3])))
+			draw_circle(Vector2(w * 0.49, h * 0.12), min(w,h) * 0.035, Color("#82c9df"))
 		elif kind == "plan":
 			draw_rect(Rect2(0, 0, w, h), Color("#d8d0b7"))
 			var line := Color("#59665e")
@@ -321,28 +350,42 @@ func _add_choice_to(parent: VBoxContainer, caption: String, choices: Array) -> v
 	parent.add_child(box)
 
 func _page_game() -> void:
-	page_host.add_child(_label("ROTINA E HISTÓRIAS  /  CASA", 13, MINT, true))
-	var row := _columns()
-	var left: VBoxContainer = row[0]
-	var right: VBoxContainer = row[1]
-	var scene := _card("SALA DE ESTAR · PRÉVIA DO MUNDO", "Área ilustrativa do ambiente.", ACCENT)
-	var room := _illustration("room", 390)
-	scene.add_child(room)
-	left.add_child(scene)
-	left.add_child(_card("FILA DE AÇÕES", "Preparar café  ·  Conversar com vizinha  ·  Tomar banho", MINT))
-	left.add_child(_card("DESEJOS E SONHO DE VIDA", "Aprender uma receita nova  ·  Fazer uma amizade  ·  Abrir o próprio negócio", ACCENT))
-	right.add_child(_card("SEG · 08:30", "Dia e hora", MINT))
-	var stats := GridContainer.new()
-	stats.columns = 2
-	stats.add_theme_constant_override("h_separation", 8)
-	stats.add_theme_constant_override("v_separation", 8)
-	for data in [["DINHEIRO","$ 1.250"],["FOME","72%"],["ENERGIA","85%"],["HIGIENE","60%"],["BANHEIRO","90%"],["DIVERSÃO","48%"],["AMIZADE","55%"]]:
-		stats.add_child(_metric(data[0], data[1]))
-	right.add_child(stats)
-	right.add_child(_section_box("VELOCIDADE", "Ⅱ Pausar     ▶ Normal     ▶▶ Rápido", ACCENT))
-	right.add_child(_card("CARREIRA E HABILIDADES", "Culinária Lv. 2  ·  Tecnologia Lv. 1  ·  Criatividade Lv. 3", MINT))
-	right.add_child(_card("RELACIONAMENTOS", "Lia — Amiga  ·  Bruno — Conhecido", ROSE))
-	right.add_child(_button("▣  ABRIR CELULAR", "celular", true))
+	page_host.add_child(_label("CASA DOS MORAES  ·  SEGUNDA-FEIRA  09:41", 13, MINT, true))
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	page_host.add_child(top)
+	for item in [["NÍVEL","20"],["DINHEIRO","§ 7.480"],["HABILIDADE","18"],["OBJETIVOS","12"]]:
+		var chip := _card(item[0], item[1], ACCENT)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		top.add_child(chip)
+	var world := PanelContainer.new()
+	world.add_theme_stylebox_override("panel", _style_panel(Color("#263b39"), 16))
+	var world_box := VBoxContainer.new()
+	world_box.add_theme_constant_override("separation", 6)
+	world.add_child(world_box)
+	var scene := _illustration("game_room", 430)
+	world_box.add_child(scene)
+	var residents := HBoxContainer.new()
+	residents.add_theme_constant_override("separation", 8)
+	for name in ["Alex · Cozinhando","Lia · Conversando","Noah · Explorando"]:
+		var resident := _label(name, 13, INK, true)
+		resident.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		residents.add_child(resident)
+	world_box.add_child(residents)
+	page_host.add_child(world)
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 8)
+	page_host.add_child(bottom)
+	for item in [["⌂","CASA","construcao"],["♙","CELULAR","celular"],["♡","VIDA","vida"],["✉","MENSAGENS","celular"],["⋯","MAIS","celular"]]:
+		var b := _button(item[0] + "\n" + item[1], item[2], item[1] == "CELULAR")
+		b.custom_minimum_size = Vector2(0, 64)
+		bottom.add_child(b)
+	var info := HBoxContainer.new()
+	info.add_theme_constant_override("separation", 10)
+	page_host.add_child(info)
+	info.add_child(_card("NECESSIDADES", "Fome 72% · Energia 85% · Higiene 60% · Banheiro 90% · Diversão 48%", MINT))
+	info.add_child(_card("FILA DE AÇÕES", "Preparar café  →  Conversar  →  Tomar banho", ACCENT))
+	page_host.add_child(_card("RELACIONAMENTOS", "Lia — Amiga  ·  Bruno — Conhecido", ROSE))
 
 func _section_box(title_text: String, body: String, accent: Color) -> PanelContainer:
 	return _card(title_text, body, accent)
