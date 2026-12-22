@@ -692,8 +692,12 @@ func _check_update_download() -> void:
 		return
 	var status_column = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
 	var reason_column = cursor.getColumnIndex(DownloadManager.COLUMN_REASON)
+	var downloaded_column = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR)
+	var total_column = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
 	var download_status = cursor.getInt(status_column)
 	var download_reason = cursor.getInt(reason_column)
+	var downloaded_bytes = cursor.getLong(downloaded_column)
+	var total_bytes = cursor.getLong(total_column)
 	cursor.close()
 	if download_status == DownloadManager.STATUS_SUCCESSFUL:
 		update_is_downloading = false
@@ -703,7 +707,11 @@ func _check_update_download() -> void:
 		update_is_downloading = false
 		status_label.text = "Falha no download (código %d). Tente novamente." % download_reason
 	elif download_status == DownloadManager.STATUS_RUNNING:
-		status_label.text = "Baixando atualização..."
+		if total_bytes > 0:
+			var progress_percent := int(float(downloaded_bytes) / float(total_bytes) * 100.0)
+			status_label.text = "Baixando atualização: %d%%" % progress_percent
+		else:
+			status_label.text = "Baixando atualização..."
 	elif download_status == DownloadManager.STATUS_PENDING or download_status == DownloadManager.STATUS_PAUSED:
 		status_label.text = "Aguardando conexão para baixar a atualização..."
 
