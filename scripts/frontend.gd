@@ -164,6 +164,16 @@ func _build_shell() -> void:
 	brand.add_child(_label("Pequenas escolhas. Grandes histórias.", 11, MUTED))
 	headrow.add_child(brand)
 	headrow.add_child(_label("PRÉVIA DE INTERFACE", 11, MINT, true))
+	var update_button := Button.new()
+	update_button.text = "↓  ATUALIZAR"
+	update_button.custom_minimum_size = Vector2(142, 44)
+	update_button.add_theme_font_size_override("font_size", 13)
+	update_button.add_theme_color_override("font_color", BG)
+	update_button.add_theme_stylebox_override("normal", _style_panel(ACCENT, 12))
+	update_button.add_theme_stylebox_override("hover", _style_panel(MINT, 12))
+	update_button.add_theme_stylebox_override("pressed", _style_panel(MINT, 12))
+	update_button.pressed.connect(_open_update_page)
+	headrow.add_child(update_button)
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 0)
@@ -205,6 +215,9 @@ func _build_shell() -> void:
 	page_host.add_theme_constant_override("margin_top", 16)
 	page_host.add_theme_constant_override("margin_bottom", 20)
 	scroll.add_child(page_host)
+
+func _open_update_page() -> void:
+	OS.shell_open("https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/download/android-latest/VidaBrasileira3D.apk")
 
 func _clear_page() -> void:
 	for child in page_host.get_children():
