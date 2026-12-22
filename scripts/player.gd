@@ -676,7 +676,7 @@ func _process(delta: float) -> void:
 	_check_update_download()
 
 func _check_update_download() -> void:
-	if not is_instance_valid(update_download_manager):
+	if update_download_manager == null:
 		update_is_downloading = false
 		status_label.text = "Não foi possível acompanhar o download."
 		return
