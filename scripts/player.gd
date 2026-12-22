@@ -54,6 +54,21 @@ const SAVE_PATH := "user://vida_brasileira_save.cfg"
 var save_timer := 0.0
 var humanoid_bones: Dictionary = {}
 var humanoid_skeleton: Skeleton3D
+var character_created := false
+var creator_open := false
+var character_name := "Meu personagem"
+var appearance := {"skin": 1, "hair_color": 0, "shirt": 0, "pants": 0, "hair_style": 0, "accessory": 0}
+var creator_panel: Control
+var creator_name_input: LineEdit
+var creator_values: Dictionary = {}
+var creator_options := {
+	"skin": ["Clara", "Média", "Escura"],
+	"hair_color": ["Preto", "Castanho", "Loiro", "Ruivo"],
+	"shirt": ["Azul", "Branco", "Vermelho", "Verde"],
+	"pants": ["Preto", "Jeans", "Bege"],
+	"hair_style": ["Curto", "Topete", "Comprido"],
+	"accessory": ["Nenhum", "Óculos", "Boné"]
+}
 
 func _ready() -> void:
 	_build_character()
@@ -62,6 +77,10 @@ func _ready() -> void:
 	_build_life_hud()
 	_build_home_interior()
 	_load_game()
+	if not character_created:
+		_open_character_creator()
+	else:
+		_apply_appearance()
 
 func _build_character() -> void:
 	visual_root = Node3D.new()
@@ -801,6 +820,9 @@ func _request_jump() -> void:
 	jump_requested = true
 
 func _physics_process(delta: float) -> void:
+	if creator_open:
+		velocity = Vector3.ZERO
+		return
 	if global_position.y < -20.0:
 		global_position = Vector3(0.0, 1.2, 12.0)
 		velocity = Vector3.ZERO
@@ -884,6 +906,207 @@ func _unhandled_input(event: InputEvent) -> void:
 		camera_pivot.rotation.y -= drag_delta.x * 0.006
 		camera_pivot.rotation.x = clamp(camera_pivot.rotation.x - drag_delta.y * 0.004, -0.65, 0.25)
 
+func _open_character_creator() -> void:
+	creator_open = true
+	var overlay := Control.new()
+	overlay.name = "CriadorDePersonagem"
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	hud_root.add_child(overlay)
+	creator_panel = overlay
+	var shade := ColorRect.new()
+	shade.color = Color(0.025, 0.045, 0.07, 0.94)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	overlay.add_child(shade)
+	var panel := PanelContainer.new()
+	panel.anchor_left = 0.08
+	panel.anchor_top = 0.07
+	panel.anchor_right = 0.92
+	panel.anchor_bottom = 0.93
+	panel.add_theme_stylebox_override("panel", _make_panel_style())
+	overlay.add_child(panel)
+	var layout := VBoxContainer.new()
+	layout.add_theme_constant_override("separation", 12)
+	panel.add_child(layout)
+	var title := Label.new()
+	title.text = "CRIE SEU PERSONAGEM"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color(0.55, 0.82, 1.0))
+	layout.add_child(title)
+	var subtitle := Label.new()
+	subtitle.text = "Escolha sua aparência antes de começar sua vida."
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_font_size_override("font_size", 15)
+	layout.add_child(subtitle)
+	creator_name_input = LineEdit.new()
+	creator_name_input.placeholder_text = "Nome do personagem"
+	creator_name_input.text = character_name if character_created else ""
+	creator_name_input.custom_minimum_size.y = 46
+	layout.add_child(creator_name_input)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(scroll)
+	var options_column := VBoxContainer.new()
+	options_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	options_column.add_theme_constant_override("separation", 8)
+	scroll.add_child(options_column)
+	for key in ["skin", "hair_color", "hair_style", "shirt", "pants", "accessory"]:
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		options_column.add_child(line)
+		var label := Label.new()
+		label.text = _creator_label(key)
+		label.custom_minimum_size.x = 145
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		line.add_child(label)
+		var choice := OptionButton.new()
+		choice.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for option in creator_options[key]:
+			choice.add_item(option)
+		choice.selected = int(appearance.get(key, 0))
+		choice.item_selected.connect(_on_appearance_selected.bind(key))
+		line.add_child(choice)
+		creator_values[key] = choice
+	var finish := Button.new()
+	finish.text = "CONFIRMAR E COMEÇAR"
+	finish.custom_minimum_size.y = 54
+	finish.add_theme_font_size_override("font_size", 18)
+	finish.add_theme_stylebox_override("normal", _make_button_style(Color(0.08, 0.38, 0.62, 1.0)))
+	finish.pressed.connect(_finish_character_creation)
+	layout.add_child(finish)
+	_apply_appearance()
+
+func _creator_label(key: String) -> String:
+	match key:
+		"skin": return "Tom de pele"
+		"hair_color": return "Cor do cabelo"
+		"hair_style": return "Penteado"
+		"shirt": return "Parte de cima"
+		"pants": return "Parte de baixo"
+		"accessory": return "Acessórios"
+	return key
+
+func _on_appearance_selected(index: int, key: String) -> void:
+	appearance[key] = index
+	_apply_appearance()
+
+func _apply_appearance() -> void:
+	var skin_colors := [Color(0.88, 0.68, 0.52), Color(0.57, 0.36, 0.25), Color(0.30, 0.17, 0.12)]
+	var hair_colors := [Color(0.035, 0.024, 0.018), Color(0.20, 0.095, 0.045), Color(0.72, 0.53, 0.24), Color(0.48, 0.12, 0.055)]
+	var shirt_colors := [Color(0.055, 0.19, 0.29), Color(0.82, 0.82, 0.78), Color(0.55, 0.08, 0.10), Color(0.10, 0.34, 0.20)]
+	var pants_colors := [Color(0.075, 0.09, 0.12), Color(0.12, 0.22, 0.38), Color(0.48, 0.36, 0.23)]
+	var skin := skin_colors[clampi(int(appearance.get("skin", 1)), 0, skin_colors.size() - 1)]
+	var hair := hair_colors[clampi(int(appearance.get("hair_color", 0)), 0, hair_colors.size() - 1)]
+	var shirt := shirt_colors[clampi(int(appearance.get("shirt", 0)), 0, shirt_colors.size() - 1)]
+	var pants := pants_colors[clampi(int(appearance.get("pants", 0)), 0, pants_colors.size() - 1)]
+	_apply_material_category(visual_root, ["skin", "body", "face"], skin)
+	_apply_material_category(visual_root, ["hair"], hair)
+	_apply_material_category(visual_root, ["shirt", "top", "cloth"], shirt)
+	_apply_material_category(visual_root, ["pants", "trouser"], pants)
+	if visual_root.has_node("CabeloTopo"):
+		var hair_nodes := ["CabeloTopo", "CabeloNuca", "CabeloLateralE", "CabeloLateralD", "Franja"]
+		for node_name in hair_nodes:
+			var hair_node := visual_root.get_node_or_null(node_name) as MeshInstance3D
+			if hair_node != null and hair_node.material_override is StandardMaterial3D:
+				var material := (hair_node.material_override as StandardMaterial3D).duplicate() as StandardMaterial3D
+				material.albedo_color = hair
+				hair_node.material_override = material
+			var shirt_node := visual_root.get_node_or_null("Tronco") as MeshInstance3D
+			if shirt_node != null:
+				var shirt_material := StandardMaterial3D.new()
+				shirt_material.albedo_color = shirt
+				shirt_node.material_override = shirt_material
+			var pants_node := visual_root.get_node_or_null("FaixaCintura") as MeshInstance3D
+			if pants_node != null:
+				var pants_material := StandardMaterial3D.new()
+				pants_material.albedo_color = pants
+				pants_node.material_override = pants_material
+		_apply_accessory()
+
+func _apply_material_category(node: Node, keywords: Array, color: Color) -> void:
+	if node is MeshInstance3D:
+		var mesh_node := node as MeshInstance3D
+		var material_name := str(mesh_node.name).to_lower()
+		for keyword in keywords:
+			if material_name.contains(str(keyword)):
+				var material := StandardMaterial3D.new()
+				material.albedo_color = color
+				mesh_node.material_override = material
+				break
+	for child in node.get_children():
+		_apply_material_category(child, keywords, color)
+
+func _apply_accessory() -> void:
+	if visual_root == null:
+		return
+	for old_name in ["AcessorioOculos", "AcessorioBone", "CabeloEstiloExtra"]:
+		var old := visual_root.get_node_or_null(old_name)
+		if old != null:
+			old.queue_free()
+	var style := int(appearance.get("hair_style", 0))
+	if style == 1:
+		var top := MeshInstance3D.new()
+		top.name = "CabeloEstiloExtra"
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.15
+		mesh.height = 0.22
+		top.mesh = mesh
+		top.position = Vector3(0, 2.10, 0.02)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.06, 0.035, 0.02)
+		top.material_override = mat
+		visual_root.add_child(top)
+	elif style == 2:
+		var side := MeshInstance3D.new()
+		side.name = "CabeloEstiloExtra"
+		var mesh := CapsuleMesh.new()
+		mesh.radius = 0.095
+		mesh.height = 0.55
+		side.mesh = mesh
+		side.position = Vector3(0, 1.70, -0.10)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.08, 0.045, 0.025)
+		side.material_override = mat
+		visual_root.add_child(side)
+	var accessory := int(appearance.get("accessory", 0))
+	if accessory == 1:
+		for side in [-1.0, 1.0]:
+			var lens := MeshInstance3D.new()
+			lens.name = "AcessorioOculos"
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.09, 0.055, 0.018)
+			lens.mesh = mesh
+			lens.position = Vector3(0.064 * side, 1.90, 0.195)
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.025, 0.025, 0.03)
+			lens.material_override = mat
+			visual_root.add_child(lens)
+	elif accessory == 2:
+		var cap := MeshInstance3D.new()
+		cap.name = "AcessorioBone"
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.21
+		mesh.height = 0.12
+		cap.mesh = mesh
+		cap.position = Vector3(0, 2.04, 0)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.12, 0.30, 0.48)
+		cap.material_override = mat
+		visual_root.add_child(cap)
+
+func _finish_character_creation() -> void:
+	character_name = creator_name_input.text.strip_edges()
+	if character_name.is_empty():
+		character_name = "Meu personagem"
+	character_created = true
+	creator_open = false
+	if is_instance_valid(creator_panel):
+		creator_panel.queue_free()
+	status_label.text = "Bem-vindo(a), %s! Sua vida começa agora." % character_name
+	_save_game()
+
 func _save_game() -> void:
 	var save := ConfigFile.new()
 	save.set_value("player", "money", money)
@@ -892,6 +1115,9 @@ func _save_game() -> void:
 	save.set_value("player", "home_owned", home_owned)
 	save.set_value("player", "position", global_position if global_position.y > -10.0 else Vector3(0.0, 1.2, 12.0))
 	save.set_value("player", "inside_home", inside_home)
+	save.set_value("player", "character_created", character_created)
+	save.set_value("player", "character_name", character_name)
+	save.set_value("player", "appearance", appearance)
 	var result := save.save(SAVE_PATH)
 	if result != OK:
 		push_warning("Não foi possível salvar o progresso: %s" % error_string(result))
@@ -899,9 +1125,12 @@ func _save_game() -> void:
 func _load_game() -> void:
 	var save := ConfigFile.new()
 	var result := save.load(SAVE_PATH)
-	if result != OK:
+ 	if result != OK:
 		_update_life_hud()
 		return
+	character_created = bool(save.get_value("player", "character_created", false))
+	character_name = str(save.get_value("player", "character_name", "Meu personagem"))
+	appearance = save.get_value("player", "appearance", appearance)
 	money = int(save.get_value("player", "money", 0))
 	hunger = clampf(float(save.get_value("player", "hunger", 100.0)), 0.0, 100.0)
 	energy = clampf(float(save.get_value("player", "energy", 100.0)), 0.0, 100.0)
