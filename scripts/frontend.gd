@@ -194,6 +194,7 @@ func _page_home() -> void:
 	var artbox := VBoxContainer.new()
 	artbox.alignment = BoxContainer.ALIGNMENT_CENTER
 	artbox.add_theme_constant_override("separation", 10)
+	artbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.add_child(artbox)
 	var skyline := _label("⌂       ◇       ⌂\n\n      ◇       ⌂", 52, Color("#f0c58b"), true)
 	skyline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -216,6 +217,7 @@ func _page_character() -> void:
 	var a := _label("◉\nPERSONAGEM 3D", 24, INK, true)
 	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	a.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	a.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	art.add_child(a)
 	avatar.add_child(art)
 	left.add_child(avatar)
@@ -265,6 +267,7 @@ func _page_game() -> void:
 	var roomlabel := _label("▱          ▣          ◇\n\n\n      SALA DE ESTAR\n      PERSONAGEM 3D", 25, INK, true)
 	roomlabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	roomlabel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	roomlabel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	room.add_child(roomlabel)
 	scene.add_child(room)
 	left.add_child(scene)
@@ -303,6 +306,7 @@ func _page_build() -> void:
 	var floor_label := _label("┌────────────────────┐\n│       SALA      │ QUARTO       │\n│                 │              │\n├─────────────────┴───────┐      │\n│       COZINHA           │      │\n└─────────────────────────┴──────┘", 20, Color("#202b2c"), true)
 	floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	floor_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	floor_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	floor.add_child(floor_label)
 	left.add_child(floor)
 	_add_choice_to(right, "Categoria", ["Paredes","Pisos","Móveis","Decoração"])
@@ -326,6 +330,7 @@ func _page_neighborhood() -> void:
 	var maptext := _label("⌂ CASA         ✿ PARQUE\n\n\n      ━━━━━ RUA ━━━━━\n\n\n☕ CAFETERIA       ⌂ VIZINHOS", 23, INK, true)
 	maptext.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	maptext.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	maptext.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	map.add_child(maptext)
 	left.add_child(map)
 	right.add_child(_card("CASA DA LIA", "Uma vizinha para conhecer e convidar para conversar.", ROSE))
