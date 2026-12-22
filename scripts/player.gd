@@ -596,16 +596,16 @@ func _make_button_style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _animate_walk(moving: bool, delta: float) -> void:
-	if not is_instance_valid(left_leg) or not is_instance_valid(right_leg):
-		return
 	idle_time += delta
 	var swing := sin(walk_time) * 0.42 if moving else 0.0
 	var idle_breath := sin(idle_time * 1.8) * 0.009
 	var blend := 1.0 - exp(-delta * 12.0)
-	left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, blend)
-	right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, blend)
-	left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * 0.78, blend)
-	right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.78, blend)
+	if is_instance_valid(left_leg) and is_instance_valid(right_leg):
+		left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, blend)
+		right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, blend)
+	if is_instance_valid(left_arm) and is_instance_valid(right_arm):
+		left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * 0.78, blend)
+		right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.78, blend)
 	var body_bob := sin(walk_time * 2.0) * 0.035 if moving else idle_breath
 	visual_root.position.y = lerpf(visual_root.position.y, body_bob, blend)
 	var body_lean := -move_vector.x * 0.045 if moving else 0.0

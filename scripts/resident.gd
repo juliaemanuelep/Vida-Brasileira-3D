@@ -200,10 +200,12 @@ func _physics_process(delta: float) -> void:
 	idle_time += delta
 	var breath := sin(idle_time * 1.7) * 0.008
 	var blend := minf(1.0, delta * 9.0)
-	left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, blend)
-	right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, blend)
-	left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * 0.72, blend)
-	right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.72, blend)
+	if is_instance_valid(left_leg) and is_instance_valid(right_leg):
+		left_leg.rotation.x = lerpf(left_leg.rotation.x, swing, blend)
+		right_leg.rotation.x = lerpf(right_leg.rotation.x, -swing, blend)
+	if is_instance_valid(left_arm) and is_instance_valid(right_arm):
+		left_arm.rotation.x = lerpf(left_arm.rotation.x, -swing * 0.72, blend)
+		right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.72, blend)
 	var body_bob := sin(walk_time * 2.0) * 0.025 if moving else breath
 	visual_root.position.y = lerpf(visual_root.position.y, body_bob, minf(1.0, delta * 7.0))
 	if is_instance_valid(humanoid_skeleton):
