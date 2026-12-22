@@ -195,9 +195,12 @@ func _build_shell() -> void:
 	outer.add_theme_constant_override("separation", 0)
 	add_child(outer)
 	var header := PanelContainer.new()
+	header.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	header.add_theme_stylebox_override("panel", _style_panel(Color("#17232b"), 0))
 	outer.add_child(header)
 	var headrow := HBoxContainer.new()
+	headrow.custom_minimum_size.y = 68
+	headrow.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	headrow.add_theme_constant_override("separation", 12)
 	header.add_child(headrow)
 	var brand := VBoxContainer.new()
@@ -205,10 +208,14 @@ func _build_shell() -> void:
 	brand.add_child(_label("ENTREVIDAS", 23, ACCENT, true))
 	brand.add_child(_label("Pequenas escolhas. Grandes histórias.", 11, MUTED))
 	headrow.add_child(brand)
-	headrow.add_child(_label("PRÉVIA DE INTERFACE", 11, MINT, true))
+	var preview_label := _label("PRÉVIA DE INTERFACE", 11, MINT, true)
+	preview_label.custom_minimum_size.x = 150
+	preview_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	headrow.add_child(preview_label)
 	var update_button := Button.new()
 	update_button.text = "↓  ATUALIZAR"
 	update_button.custom_minimum_size = Vector2(142, 44)
+	update_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	update_button.add_theme_font_size_override("font_size", 13)
 	update_button.add_theme_color_override("font_color", BG)
 	update_button.add_theme_stylebox_override("normal", _style_panel(ACCENT, 12))
@@ -389,9 +396,15 @@ func _page_game() -> void:
 	var world_box := VBoxContainer.new()
 	world_box.add_theme_constant_override("separation", 6)
 	world.add_child(world_box)
-	world_box.add_child(_illustration("game_room", 430))
+	world_box.add_child(_illustration("game_room", 285))
 	world_box.add_child(_label("Alex · Cozinha     Lia · Conversa     Noah · Estuda", 13, INK, true))
 	page_host.add_child(world)
+	var phone_bar := HBoxContainer.new()
+	phone_bar.add_theme_constant_override("separation", 8)
+	page_host.add_child(phone_bar)
+	phone_bar.add_child(_button("▣  ABRIR CELULAR", "celular", true))
+	phone_bar.add_child(_button("♡  VIDA PESSOAL", "vida"))
+	phone_bar.add_child(_button("▤  CARREIRA", "carreira"))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 10)
 	page_host.add_child(columns)
