@@ -59,7 +59,6 @@ class SceneIllustration extends Control:
 				draw_colored_polygon(PackedVector2Array([Vector2(x - 5, h * 0.25), Vector2(x + w * 0.07, h * 0.12), Vector2(x + w * 0.145, h * 0.25)]), Color("#a96e58"))
 				draw_circle(Vector2(x + w * 0.07, h * 0.62), min(w, h) * 0.055, Color("#8fc39a"))
 				draw_rect(Rect2(x + w * 0.066, h * 0.62, w * 0.008, h * 0.15), wood)
-		queue_redraw()
 
 const BG := Color("#101820")
 const PANEL := Color("#1c2a32")
