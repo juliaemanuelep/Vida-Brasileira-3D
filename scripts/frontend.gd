@@ -216,6 +216,7 @@ func _build_shell() -> void:
 	update_button.text = "↓  ATUALIZAR"
 	update_button.custom_minimum_size = Vector2(142, 44)
 	update_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	update_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	update_button.add_theme_font_size_override("font_size", 13)
 	update_button.add_theme_color_override("font_color", BG)
 	update_button.add_theme_stylebox_override("normal", _style_panel(ACCENT, 12))
@@ -391,6 +392,9 @@ func _page_game() -> void:
 	top.get_child(0).add_child(sim_clock_label)
 	top.add_child(_card("DINHEIRO", ""))
 	top.get_child(1).add_child(sim_money_label)
+	var phone_button := _button("▣  CELULAR DO PERSONAGEM", "celular", true)
+	phone_button.custom_minimum_size = Vector2(220, 58)
+	top.add_child(phone_button)
 	var world := PanelContainer.new()
 	world.add_theme_stylebox_override("panel", _style_panel(Color("#263b39"), 16))
 	var world_box := VBoxContainer.new()
