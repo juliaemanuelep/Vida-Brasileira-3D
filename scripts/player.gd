@@ -47,6 +47,8 @@ const RENT_COST := 100
 const DELIVERY_PAY := 90
 const SAVE_PATH := "user://vida_brasileira_save.cfg"
 var save_timer := 0.0
+var humanoid_bones: Dictionary = {}
+var humanoid_skeleton: Skeleton3D
 
 func _ready() -> void:
 	_build_character()
@@ -60,6 +62,8 @@ func _build_character() -> void:
 	visual_root = Node3D.new()
 	visual_root.name = "ModeloVisual"
 	add_child(visual_root)
+	if _install_humanoid_model(visual_root, 1.0):
+		return
 
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color(0.57, 0.36, 0.25)
@@ -136,6 +140,35 @@ func _build_character() -> void:
 	collision.shape = shape
 	collision.position.y = 0.93
 	add_child(collision)
+
+func _install_humanoid_model(target: Node3D, model_scale: float) -> bool:
+	var packed := load("res://models/humanoid_character.glb") as PackedScene
+	if packed == null:
+		push_warning("Modelo humanoide não foi importado; usando personagem provisório.")
+		return false
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		return false
+	model.name = "ModeloHumanoide"
+	model.scale = Vector3.ONE * model_scale
+	target.add_child(model)
+	var skeleton := _find_skeleton(model)
+	humanoid_skeleton = skeleton
+	if skeleton != null:
+		for bone_name in ["thigh_l", "thigh_r", "upperarm_l", "upperarm_r"]:
+			var bone_index := skeleton.find_bone(bone_name)
+			if bone_index >= 0:
+				humanoid_bones[bone_name] = bone_index
+	return true
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 func _add_character_capsule(label: String, pos: Vector3, radius: float, height: float, material: Material) -> void:
 	var mesh_node := MeshInstance3D.new()
@@ -577,6 +610,17 @@ func _animate_walk(moving: bool, delta: float) -> void:
 	visual_root.position.y = lerpf(visual_root.position.y, body_bob, blend)
 	var body_lean := -move_vector.x * 0.045 if moving else 0.0
 	visual_root.rotation.z = lerpf(visual_root.rotation.z, body_lean, blend)
+	if is_instance_valid(humanoid_skeleton):
+		var gait := sin(walk_time) * 0.42 if moving else 0.0
+		for bone_name in humanoid_bones:
+			var bone_index: int = humanoid_bones[bone_name]
+			var angle := 0.0
+			match bone_name:
+				"thigh_l": angle = gait
+				"thigh_r": angle = -gait
+				"upperarm_l": angle = -gait * 0.65
+				"upperarm_r": angle = gait * 0.65
+			humanoid_skeleton.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, angle))
 
 func _on_joystick_changed(value: Vector2) -> void:
 	move_vector = value

@@ -12,6 +12,8 @@ var left_arm: MeshInstance3D
 var right_arm: MeshInstance3D
 var walk_time := 0.0
 var idle_time := 0.0
+var humanoid_skeleton: Skeleton3D
+var humanoid_bones: Dictionary = {}
 
 func _ready() -> void:
 	_build_resident()
@@ -19,6 +21,8 @@ func _ready() -> void:
 func _build_resident() -> void:
 	visual_root = Node3D.new()
 	add_child(visual_root)
+	if _install_humanoid_model():
+		return
 	var skin := StandardMaterial3D.new()
 	skin.albedo_color = Color(0.68, 0.43, 0.31)
 	skin.roughness = 0.9
@@ -65,6 +69,34 @@ func _build_resident() -> void:
 	collision.shape = shape
 	collision.position.y = 0.82
 	add_child(collision)
+
+func _install_humanoid_model() -> bool:
+	var packed := load("res://models/humanoid_character.glb") as PackedScene
+	if packed == null:
+		push_warning("Modelo humanoide não foi importado; usando morador provisório.")
+		return false
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		return false
+	model.name = "ModeloHumanoide"
+	model.scale = Vector3(0.88, 0.88, 0.88)
+	visual_root.add_child(model)
+	humanoid_skeleton = _find_skeleton(model)
+	if humanoid_skeleton != null:
+		for bone_name in ["thigh_l", "thigh_r", "upperarm_l", "upperarm_r"]:
+			var bone_index := humanoid_skeleton.find_bone(bone_name)
+			if bone_index >= 0:
+				humanoid_bones[bone_name] = bone_index
+	return true
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child in node.get_children():
+		var found := _find_skeleton(child)
+		if found != null:
+			return found
+	return null
 
 func _add_capsule(label: String, pos: Vector3, radius: float, height: float, material: Material) -> void:
 	var node := MeshInstance3D.new()
@@ -139,6 +171,16 @@ func _physics_process(delta: float) -> void:
 	right_arm.rotation.x = lerpf(right_arm.rotation.x, swing * 0.72, blend)
 	var body_bob := sin(walk_time * 2.0) * 0.025 if moving else breath
 	visual_root.position.y = lerpf(visual_root.position.y, body_bob, minf(1.0, delta * 7.0))
+	if is_instance_valid(humanoid_skeleton):
+		for bone_name in humanoid_bones:
+			var bone_index: int = humanoid_bones[bone_name]
+			var angle := 0.0
+			match bone_name:
+				"thigh_l": angle = swing
+				"thigh_r": angle = -swing
+				"upperarm_l": angle = -swing * 0.65
+				"upperarm_r": angle = swing * 0.65
+			humanoid_skeleton.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, angle))
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
