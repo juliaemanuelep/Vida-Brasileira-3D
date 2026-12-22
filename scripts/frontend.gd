@@ -64,7 +64,7 @@ class SceneIllustration extends Control:
 			for person in [[0.30,0.59,"#c17d55","#e4a45f"],[0.64,0.48,"#a96e4e","#82aaa4"],[0.48,0.78,"#d39a70","#d47c63"]]:
 				var px := w * float(person[0])
 				var py := h * float(person[1])
-				draw_ellipse(Vector2(px, py + h * 0.075), Vector2(w * 0.035, h * 0.018), Color("#5b5148"))
+				draw_circle(Vector2(px, py + h * 0.075), min(w, h) * 0.018, Color("#5b5148"))
 				draw_circle(Vector2(px, py - h * 0.035), min(w, h) * 0.035, Color(str(person[2])))
 				draw_colored_polygon(PackedVector2Array([Vector2(px - w * 0.035, py + h * 0.005), Vector2(px + w * 0.035, py + h * 0.005), Vector2(px + w * 0.045, py + h * 0.12), Vector2(px - w * 0.045, py + h * 0.12)]), Color(str(person[3])))
 			draw_circle(Vector2(w * 0.49, h * 0.12), min(w,h) * 0.035, Color("#82c9df"))
@@ -101,10 +101,23 @@ const ROSE := Color("#d98278")
 var current_page := "inicio"
 var page_host: VBoxContainer
 var nav_buttons: Dictionary = {}
+var sim_clock_label: Label
+var sim_money_label: Label
+var sim_action_label: Label
+var sim_need_bars: Dictionary = {}
+var sim_notice_label: Label
+var sim_refresh_timer: Timer
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_shell()
+	LifeSim.state_changed.connect(_refresh_game_hud)
+	LifeSim.notification_added.connect(_show_sim_notification)
+	sim_refresh_timer = Timer.new()
+	sim_refresh_timer.wait_time = 1.0
+	sim_refresh_timer.timeout.connect(_refresh_game_hud)
+	add_child(sim_refresh_timer)
+	sim_refresh_timer.start()
 	show_page("inicio")
 
 func _style_panel(color: Color = PANEL, radius: int = 18) -> StyleBoxFlat:
@@ -259,13 +272,17 @@ func _on_action(action: String) -> void:
 		"pessoas": show_page("personagem")
 		"casa": show_page("construcao")
 		"bairro": show_page("bairro")
-		"carreira": show_page("profissoes")
 		"voltar": show_page("inicio")
 		"opcoes": show_page("opcoes")
 		"vida": show_page("vida")
 		"carreira": show_page("profissoes")
 		"celular": show_page("celular")
-		_: pass
+		_: 
+			if action.begins_with("sim:"):
+				var action_id := action.trim_prefix("sim:")
+				if not LifeSim.start_action(action_id):
+					_show_sim_notification("Não foi possível iniciar essa ação agora.")
+				_refresh_game_hud()
 
 func show_page(page: String) -> void:
 	current_page = page
@@ -350,42 +367,75 @@ func _add_choice_to(parent: VBoxContainer, caption: String, choices: Array) -> v
 	parent.add_child(box)
 
 func _page_game() -> void:
-	page_host.add_child(_label("CASA DOS MORAES  ·  SEGUNDA-FEIRA  09:41", 13, MINT, true))
+	page_host.add_child(_label("CASA DOS MORAES  ·  SIMULAÇÃO EM ANDAMENTO", 13, MINT, true))
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	page_host.add_child(top)
-	for item in [["NÍVEL","20"],["DINHEIRO","§ 7.480"],["HABILIDADE","18"],["OBJETIVOS","12"]]:
-		var chip := _card(item[0], item[1], ACCENT)
-		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		top.add_child(chip)
+	sim_clock_label = _label("", 16, INK, true)
+	sim_money_label = _label("", 16, ACCENT, true)
+	top.add_child(_card("HORÁRIO", ""))
+	top.get_child(0).add_child(sim_clock_label)
+	top.add_child(_card("DINHEIRO", ""))
+	top.get_child(1).add_child(sim_money_label)
 	var world := PanelContainer.new()
 	world.add_theme_stylebox_override("panel", _style_panel(Color("#263b39"), 16))
 	var world_box := VBoxContainer.new()
 	world_box.add_theme_constant_override("separation", 6)
 	world.add_child(world_box)
-	var scene := _illustration("game_room", 430)
-	world_box.add_child(scene)
-	var residents := HBoxContainer.new()
-	residents.add_theme_constant_override("separation", 8)
-	for name in ["Alex · Cozinhando","Lia · Conversando","Noah · Explorando"]:
-		var resident := _label(name, 13, INK, true)
-		resident.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		residents.add_child(resident)
-	world_box.add_child(residents)
+	world_box.add_child(_illustration("game_room", 430))
+	world_box.add_child(_label("Alex · Cozinha     Lia · Conversa     Noah · Estuda", 13, INK, true))
 	page_host.add_child(world)
-	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 8)
-	page_host.add_child(bottom)
-	for item in [["⌂","CASA","construcao"],["♙","CELULAR","celular"],["♡","VIDA","vida"],["✉","MENSAGENS","celular"],["⋯","MAIS","celular"]]:
-		var b := _button(item[0] + "\n" + item[1], item[2], item[1] == "CELULAR")
-		b.custom_minimum_size = Vector2(0, 64)
-		bottom.add_child(b)
-	var info := HBoxContainer.new()
-	info.add_theme_constant_override("separation", 10)
-	page_host.add_child(info)
-	info.add_child(_card("NECESSIDADES", "Fome 72% · Energia 85% · Higiene 60% · Banheiro 90% · Diversão 48%", MINT))
-	info.add_child(_card("FILA DE AÇÕES", "Preparar café  →  Conversar  →  Tomar banho", ACCENT))
-	page_host.add_child(_card("RELACIONAMENTOS", "Lia — Amiga  ·  Bruno — Conhecido", ROSE))
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 10)
+	page_host.add_child(columns)
+	var needs_box := _column(columns)
+	needs_box.add_child(_label("NECESSIDADES", 16, MINT, true))
+	sim_need_bars.clear()
+	for item in [["hunger","Fome"],["energy","Energia"],["hygiene","Higiene"],["bladder","Banheiro"],["fun","Diversão"],["social","Social"]]:
+		var line := VBoxContainer.new()
+		line.add_child(_label(item[1], 12, MUTED))
+		var bar := ProgressBar.new()
+		bar.min_value = 0
+		bar.max_value = 100
+		bar.custom_minimum_size.y = 13
+		bar.show_percentage = false
+		line.add_child(bar)
+		needs_box.add_child(line)
+		sim_need_bars[item[0]] = bar
+	var actions_box := _column(columns)
+	actions_box.add_child(_label("AÇÕES DO PERSONAGEM", 16, ACCENT, true))
+	sim_action_label = _label("Nenhuma ação em andamento", 13, MUTED)
+	actions_box.add_child(sim_action_label)
+	var action_grid := GridContainer.new()
+	action_grid.columns = 2
+	action_grid.add_theme_constant_override("h_separation", 6)
+	action_grid.add_theme_constant_override("v_separation", 6)
+	actions_box.add_child(action_grid)
+	for item in [["Comer","eat"],["Dormir","sleep"],["Tomar banho","shower"],["Banheiro","toilet"],["Assistir TV","watch"],["Conversar","socialize"],["Cozinhar","cook"],["Trabalhar","work"]]:
+		var action_button := _button(item[0], "sim:" + item[1], false)
+		action_button.custom_minimum_size = Vector2(0, 42)
+		action_grid.add_child(action_button)
+	sim_notice_label = _label("", 12, MINT)
+	actions_box.add_child(sim_notice_label)
+	_refresh_game_hud()
+
+func _refresh_game_hud() -> void:
+	if not is_inside_tree() or sim_clock_label == null:
+		return
+	sim_clock_label.text = LifeSim.get_clock_text()
+	sim_money_label.text = "§ %d" % int(LifeSim.money)
+	for key in sim_need_bars:
+		var bar: ProgressBar = sim_need_bars[key]
+		bar.value = float(LifeSim.needs.get(key, 0.0))
+	if sim_action_label != null:
+		if LifeSim.current_action == "":
+			sim_action_label.text = "Nenhuma ação em andamento"
+		else:
+			sim_action_label.text = "Em andamento: %s · %d%%" % [LifeSim.current_action, int(LifeSim.get_action_progress() * 100.0)]
+
+func _show_sim_notification(message: String) -> void:
+	if sim_notice_label != null:
+		sim_notice_label.text = message
 
 func _section_box(title_text: String, body: String, accent: Color) -> PanelContainer:
 	return _card(title_text, body, accent)
