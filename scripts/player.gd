@@ -28,6 +28,11 @@ var status_label: Label
 var hud_root: Control
 var work_position := Vector3(7.8, 0.0, -8.0)
 var work_cooldown := 0.0
+var work_in_progress := false
+var work_action_timer := 0.0
+var work_animation_time := 0.0
+var pending_work_reward := 0
+var pending_work_type := "kiosk"
 var home_owned := false
 var interaction_button: Button
 var interaction_kind := ""
@@ -408,6 +413,8 @@ func _make_panel_style() -> StyleBoxFlat:
 	return style
 
 func _work() -> void:
+	if work_in_progress:
+		return
 	if energy < 15.0:
 		status_label.text = "Você precisa descansar antes de trabalhar novamente."
 		return
@@ -415,18 +422,37 @@ func _work() -> void:
 		if second_job_cooldown > 0.0:
 			status_label.text = "Aguarde para aceitar outra entrega."
 			return
-		money += DELIVERY_PAY
-		second_job_cooldown = 12.0
-		status_label.text = "Entrega concluída: você recebeu R$ 90,00."
+		pending_work_reward = DELIVERY_PAY
+		pending_work_type = "delivery"
 	else:
 		if work_cooldown > 0.0:
 			status_label.text = "Aguarde para trabalhar novamente."
 			return
-		money += 60
+		pending_work_reward = 60
+		pending_work_type = "kiosk"
+	work_in_progress = true
+	work_action_timer = 4.0
+	work_animation_time = 0.0
+	work_button.disabled = true
+	interaction_button.disabled = true
+	status_label.text = "Você está trabalhando... aguarde terminar a tarefa."
+	_save_game()
+
+func _finish_work_action() -> void:
+	work_in_progress = false
+	if pending_work_type == "delivery":
+		money += pending_work_reward
+		second_job_cooldown = 12.0
+		status_label.text = "Entrega concluída: você recebeu R$ %d,00." % pending_work_reward
+	else:
+		money += pending_work_reward
 		work_cooldown = 8.0
-		status_label.text = "Turno concluído: você recebeu R$ 60,00."
+		status_label.text = "Turno concluído: você recebeu R$ %d,00." % pending_work_reward
 	energy = maxf(0.0, energy - 18.0)
 	hunger = maxf(0.0, hunger - 10.0)
+	pending_work_reward = 0
+	work_button.disabled = false
+	interaction_button.disabled = false
 	_update_life_hud()
 	_save_game()
 
@@ -601,6 +627,9 @@ func _make_button_style(color: Color) -> StyleBoxFlat:
 
 func _animate_walk(moving: bool, delta: float) -> void:
 	idle_time += delta
+	if work_in_progress:
+		_animate_work_pose(delta)
+		return
 	var swing := sin(walk_time) * 0.42 if moving else 0.0
 	var idle_breath := sin(idle_time * 1.8) * 0.009
 	var blend := 1.0 - exp(-delta * 12.0)
@@ -629,6 +658,29 @@ func _animate_walk(moving: bool, delta: float) -> void:
 				"spine_02": angle = sin(idle_time * 1.8) * 0.012 if not moving else 0.0
 				"neck_01": angle = sin(idle_time * 1.25) * 0.018
 				"Head": angle = sin(idle_time * 1.25 + 0.5) * 0.012
+			humanoid_skeleton.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, angle))
+
+func _animate_work_pose(delta: float) -> void:
+	work_animation_time += delta
+	var rhythm := sin(work_animation_time * 8.0)
+	var blend := 1.0 - exp(-delta * 10.0)
+	# Movimento repetido dos braços, como se estivesse executando uma tarefa.
+	if is_instance_valid(left_arm) and is_instance_valid(right_arm):
+		left_arm.rotation.x = lerpf(left_arm.rotation.x, -0.75 + rhythm * 0.22, blend)
+		right_arm.rotation.x = lerpf(right_arm.rotation.x, -0.75 - rhythm * 0.22, blend)
+	if is_instance_valid(visual_root):
+		visual_root.rotation.z = lerpf(visual_root.rotation.z, 0.055, blend)
+		visual_root.position.y = lerpf(visual_root.position.y, 0.0, blend)
+	if is_instance_valid(humanoid_skeleton):
+		for bone_name in humanoid_bones:
+			var bone_index: int = humanoid_bones[bone_name]
+			var angle := 0.0
+			match bone_name:
+				"upperarm_l": angle = -0.72 + rhythm * 0.20
+				"upperarm_r": angle = -0.72 - rhythm * 0.20
+				"lowerarm_l": angle = -0.35 - rhythm * 0.12
+				"lowerarm_r": angle = -0.35 + rhythm * 0.12
+				"spine_02": angle = 0.08
 			humanoid_skeleton.set_bone_pose_rotation(bone_index, Quaternion(Vector3.RIGHT, angle))
 
 func _on_joystick_changed(value: Vector2) -> void:
@@ -759,6 +811,10 @@ func _physics_process(delta: float) -> void:
 		save_timer = 0.0
 		_save_game()
 	work_cooldown = maxf(0.0, work_cooldown - delta)
+	if work_in_progress:
+		work_action_timer -= delta
+		if work_action_timer <= 0.0:
+			_finish_work_action()
 	second_job_cooldown = maxf(0.0, second_job_cooldown - delta)
 	hunger = maxf(0.0, hunger - delta * 0.10)
 	energy = maxf(0.0, energy - delta * 0.035)
@@ -792,6 +848,10 @@ func _physics_process(delta: float) -> void:
 	var right := basis.x
 	var direction := right * input_vector.x + forward * input_vector.y
 	direction.y = 0.0
+	if work_in_progress:
+		direction = Vector3.ZERO
+		velocity.x = 0.0
+		velocity.z = 0.0
 	direction = direction.normalized()
 
 	if direction.length() > 0.01:
