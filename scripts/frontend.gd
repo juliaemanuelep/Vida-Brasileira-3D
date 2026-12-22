@@ -1,5 +1,66 @@
 extends Control
 
+class SceneIllustration extends Control:
+	var kind := "home"
+	func _draw() -> void:
+		var w := size.x
+		var h := size.y
+		var ground := Color("#263f3d")
+		var wall := Color("#d7c6a4")
+		var wood := Color("#805b45")
+		var light := Color("#efbd76")
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#344e4c"))
+		if kind == "home":
+			draw_rect(Rect2(0, h * 0.72, w, h * 0.28), ground)
+			for i in range(3):
+				var x := w * (0.18 + i * 0.31)
+				draw_rect(Rect2(x, h * 0.38, w * 0.2, h * 0.34), wall)
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 12, h * 0.38), Vector2(x + w * 0.1, h * 0.19), Vector2(x + w * 0.2 + 12, h * 0.38)]), Color("#a86e55"))
+				draw_rect(Rect2(x + w * 0.07, h * 0.51, w * 0.06, h * 0.21), wood)
+				draw_rect(Rect2(x + w * 0.02, h * 0.44, w * 0.045, h * 0.07), Color("#8db6ae"))
+				draw_rect(Rect2(x + w * 0.135, h * 0.44, w * 0.045, h * 0.07), Color("#8db6ae"))
+			draw_circle(Vector2(w * 0.82, h * 0.18), min(w, h) * 0.07, light)
+		elif kind == "character":
+			draw_rect(Rect2(0, h * 0.78, w, h * 0.22), Color("#314a45"))
+			draw_circle(Vector2(w * 0.5, h * 0.29), min(w, h) * 0.13, Color("#b87955"))
+			draw_arc(Vector2(w * 0.5, h * 0.29), min(w, h) * 0.135, PI, TAU, 32, Color("#342b2a"), 13.0)
+			draw_rect(Rect2(w * 0.34, h * 0.44, w * 0.32, h * 0.39), Color("#6e9b91"), true, 12.0)
+			draw_rect(Rect2(w * 0.28, h * 0.48, w * 0.09, h * 0.32), Color("#b87955"), true, 8.0)
+			draw_rect(Rect2(w * 0.63, h * 0.48, w * 0.09, h * 0.32), Color("#b87955"), true, 8.0)
+			draw_rect(Rect2(w * 0.38, h * 0.79, w * 0.09, h * 0.17), Color("#35434d"))
+			draw_rect(Rect2(w * 0.53, h * 0.79, w * 0.09, h * 0.17), Color("#35434d"))
+		elif kind == "room":
+			draw_rect(Rect2(0, h * 0.67, w, h * 0.33), Color("#9b8067"))
+			draw_rect(Rect2(w * 0.08, h * 0.12, w * 0.84, h * 0.55), wall)
+			draw_rect(Rect2(w * 0.13, h * 0.2, w * 0.2, h * 0.25), Color("#8bb5ae"))
+			draw_line(Vector2(w * 0.23, h * 0.2), Vector2(w * 0.23, h * 0.45), Color("#e7e0cc"), 4)
+			draw_line(Vector2(w * 0.13, h * 0.325), Vector2(w * 0.33, h * 0.325), Color("#e7e0cc"), 4)
+			draw_rect(Rect2(w * 0.42, h * 0.47, w * 0.38, h * 0.18), Color("#527d73"), true, 14)
+			draw_rect(Rect2(w * 0.46, h * 0.4, w * 0.3, h * 0.12), Color("#e4d7bd"), true, 12)
+			draw_rect(Rect2(w * 0.69, h * 0.15, w * 0.13, h * 0.23), Color("#d69b5f"))
+			draw_rect(Rect2(w * 0.72, h * 0.18, w * 0.07, h * 0.17), Color("#f5d89d"))
+		elif kind == "plan":
+			draw_rect(Rect2(0, 0, w, h), Color("#d8d0b7"))
+			var line := Color("#59665e")
+			draw_rect(Rect2(w * 0.08, h * 0.1, w * 0.84, h * 0.8), line)
+			draw_rect(Rect2(w * 0.1, h * 0.12, w * 0.4, h * 0.36), Color("#c5d3c3"))
+			draw_rect(Rect2(w * 0.52, h * 0.12, w * 0.38, h * 0.36), Color("#d8c4a4"))
+			draw_rect(Rect2(w * 0.1, h * 0.5, w * 0.8, h * 0.38), Color("#b6c8bc"))
+			draw_rect(Rect2(w * 0.48, h * 0.1, w * 0.035, h * 0.8), line)
+			draw_rect(Rect2(w * 0.08, h * 0.48, w * 0.84, h * 0.035), line)
+		elif kind == "map":
+			draw_rect(Rect2(0, 0, w, h), Color("#456b59"))
+			for i in range(5):
+				var y := h * (0.15 + i * 0.18)
+				draw_line(Vector2(0, y), Vector2(w, y + 20), Color("#b4b08e"), 16)
+			for i in range(4):
+				var x := w * (0.12 + i * 0.24)
+				draw_rect(Rect2(x, h * 0.25, w * 0.14, h * 0.15), Color("#d8c8a6"), true, 8)
+				draw_colored_polygon(PackedVector2Array([Vector2(x - 5, h * 0.25), Vector2(x + w * 0.07, h * 0.12), Vector2(x + w * 0.145, h * 0.25)]), Color("#a96e58"))
+				draw_circle(Vector2(x + w * 0.07, h * 0.62), min(w, h) * 0.055, Color("#8fc39a"))
+				draw_rect(Rect2(x + w * 0.066, h * 0.62, w * 0.008, h * 0.15), wood)
+		queue_redraw()
+
 const BG := Color("#101820")
 const PANEL := Color("#1c2a32")
 const PANEL_2 := Color("#263943")
@@ -159,6 +220,7 @@ func _on_action(action: String) -> void:
 		"bairro": show_page("bairro")
 		"carreira": show_page("profissoes")
 		"voltar": show_page("inicio")
+		"opcoes": show_page("opcoes")
 		_: pass
 
 func show_page(page: String) -> void:
@@ -177,6 +239,13 @@ func show_page(page: String) -> void:
 		"profissoes": _page_careers()
 		"opcoes": _page_options()
 
+func _illustration(kind: String, height: float) -> Control:
+	var art := SceneIllustration.new()
+	art.kind = kind
+	art.custom_minimum_size = Vector2(0, height)
+	art.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return art
+
 func _page_home() -> void:
 	page_host.add_child(_label("SUA VIDA, DO SEU JEITO", 13, MINT, true))
 	var row := _columns()
@@ -186,23 +255,10 @@ func _page_home() -> void:
 	left.add_child(_card("ENTREVIDAS", "Crie personagens, cuide da casa, conheça o bairro e descubra caminhos. Não existe um jeito certo de viver.", ACCENT))
 	left.add_child(_button("COMEÇAR UMA NOVA VIDA", "novo", true))
 	left.add_child(_button("CONTINUAR", "continuar"))
-	left.add_child(_button("OPÇÕES", "voltar"))
-	var art := ColorRect.new()
-	art.custom_minimum_size = Vector2(0, 330)
-	art.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	art.color = Color("#344e4c")
-	var artbox := VBoxContainer.new()
-	artbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	artbox.add_theme_constant_override("separation", 10)
-	artbox.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.add_child(artbox)
-	var skyline := _label("⌂       ◇       ⌂\n\n      ◇       ⌂", 52, Color("#f0c58b"), true)
-	skyline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	artbox.add_child(skyline)
-	var caption := _label("UM BAIRRO CHEIO DE POSSIBILIDADES", 13, INK, true)
-	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	artbox.add_child(caption)
+	left.add_child(_button("OPÇÕES", "opcoes"))
+	var art := _illustration("home", 330)
 	right.add_child(art)
+	right.add_child(_card("UM NOVO COMEÇO", "Seu primeiro lar está esperando. Conheça pessoas, descubra lugares e construa sua própria rotina.", MINT))
 
 func _page_character() -> void:
 	page_host.add_child(_label("CRIAR MORADORES  /  PERSONALIZAÇÃO", 13, MINT, true))
@@ -211,15 +267,7 @@ func _page_character() -> void:
 	var left: VBoxContainer = row[0]
 	var right: VBoxContainer = row[1]
 	var avatar := _card("PRÉVIA DO PERSONAGEM", "Modelo 3D personalizável — integração visual futura.", MINT)
-	var art := ColorRect.new()
-	art.custom_minimum_size = Vector2(0, 270)
-	art.color = Color("#40565a")
-	var a := _label("◉\nPERSONAGEM 3D", 24, INK, true)
-	a.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	a.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	a.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	art.add_child(a)
-	avatar.add_child(art)
+	avatar.add_child(_illustration("character", 270))
 	left.add_child(avatar)
 	left.add_child(_button("＋ ADICIONAR OUTRO MORADOR", "pessoas"))
 	_add_field_to(left, "Nome", "Ex.: Alex")
@@ -261,14 +309,7 @@ func _page_game() -> void:
 	var left: VBoxContainer = row[0]
 	var right: VBoxContainer = row[1]
 	var scene := _card("SALA DE ESTAR · PRÉVIA DO MUNDO", "Área ilustrativa do ambiente.", ACCENT)
-	var room := ColorRect.new()
-	room.custom_minimum_size = Vector2(0, 390)
-	room.color = Color("#52645c")
-	var roomlabel := _label("▱          ▣          ◇\n\n\n      SALA DE ESTAR\n      PERSONAGEM 3D", 25, INK, true)
-	roomlabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	roomlabel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	roomlabel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	room.add_child(roomlabel)
+	var room := _illustration("room", 390)
 	scene.add_child(room)
 	left.add_child(scene)
 	left.add_child(_card("FILA DE AÇÕES", "Preparar café  ·  Conversar com vizinha  ·  Tomar banho", MINT))
@@ -300,15 +341,7 @@ func _page_build() -> void:
 	var right: VBoxContainer = row[1]
 	left.add_child(_label("Construir e decorar", 27, INK, true))
 	left.add_child(_card("PLANTA DA CASA", "Prévia do ambiente e dos cômodos.", ACCENT))
-	var floor := ColorRect.new()
-	floor.custom_minimum_size = Vector2(0, 390)
-	floor.color = Color("#8b8b78")
-	var floor_label := _label("┌────────────────────┐\n│       SALA      │ QUARTO       │\n│                 │              │\n├─────────────────┴───────┐      │\n│       COZINHA           │      │\n└─────────────────────────┴──────┘", 20, Color("#202b2c"), true)
-	floor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	floor_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	floor_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	floor.add_child(floor_label)
-	left.add_child(floor)
+	left.add_child(_illustration("plan", 390))
 	_add_choice_to(right, "Categoria", ["Paredes","Pisos","Móveis","Decoração"])
 	_add_choice_to(right, "Item", ["Sofá","Cama","Geladeira","Fogão","Mesa","Cadeira","Pia","Chuveiro","Luminária","Planta"])
 	right.add_child(_card("FERRAMENTAS", "Selecione um objeto para posicionar na planta.", MINT))
@@ -324,15 +357,7 @@ func _page_neighborhood() -> void:
 	var row := _columns()
 	var left: VBoxContainer = row[0]
 	var right: VBoxContainer = row[1]
-	var map := ColorRect.new()
-	map.custom_minimum_size = Vector2(0, 420)
-	map.color = Color("#3b5650")
-	var maptext := _label("⌂ CASA         ✿ PARQUE\n\n\n      ━━━━━ RUA ━━━━━\n\n\n☕ CAFETERIA       ⌂ VIZINHOS", 23, INK, true)
-	maptext.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	maptext.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	maptext.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	map.add_child(maptext)
-	left.add_child(map)
+	left.add_child(_illustration("map", 420))
 	right.add_child(_card("CASA DA LIA", "Uma vizinha para conhecer e convidar para conversar.", ROSE))
 	right.add_child(_button("VISITAR VIZINHA", "continuar"))
 	right.add_child(_card("CAFETERIA DO LARGO", "Um lugar para fazer amizades e passar o tempo.", ACCENT))
