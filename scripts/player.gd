@@ -636,8 +636,12 @@ var update_download_manager
 var update_download_id: int = -1
 var update_poll_timer := 0.0
 var update_is_downloading := false
+var update_download_ready := false
 
 func _open_update_page() -> void:
+	if OS.get_name() == "Android" and update_download_ready:
+		_open_downloaded_apk()
+		return
 	if OS.get_name() != "Android":
 		OS.shell_open(UPDATE_APK_URL)
 		status_label.text = "O download interno está disponível na versão Android."
@@ -693,6 +697,7 @@ func _check_update_download() -> void:
 	cursor.close()
 	if download_status == DownloadManager.STATUS_SUCCESSFUL:
 		update_is_downloading = false
+		update_download_ready = true
 		_open_downloaded_apk()
 	elif download_status == DownloadManager.STATUS_FAILED:
 		update_is_downloading = false
@@ -724,6 +729,7 @@ func _open_downloaded_apk() -> void:
 	install_intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 	install_intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 	activity.startActivity(install_intent)
+	update_download_ready = false
 	status_label.text = "Atualização baixada. Confirme a instalação na tela do Android."
 
 func _request_jump() -> void:
