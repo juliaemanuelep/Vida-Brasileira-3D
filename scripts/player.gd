@@ -34,7 +34,7 @@ var interaction_kind := ""
 var vehicle_nearby: Node3D
 var food_position := Vector3(6.2, 0.0, 12.0)
 var rest_position := Vector3(0.0, 0.0, -43.0)
-var home_position := Vector3(-15.5, 0.0, -30.0)
+var home_position := Vector3(-15.5, 0.0, -29.4)
 var rental_position := Vector3(15.5, 0.0, -25.0)
 var delivery_position := Vector3(-7.8, 0.0, -8.0)
 var inside_home := false
@@ -519,11 +519,14 @@ func _interact() -> void:
 		"home":
 			if not home_owned:
 				if money < HOME_COST:
-					status_label.text = "A casa custa R$ 1.500. Continue trabalhando."
+					status_label.text = "Esta casa custa R$ 1.500. Trabalhe para juntar o dinheiro e comprá-la."
 					return
 				money -= HOME_COST
 				home_owned = true
-				status_label.text = "Casa comprada! Agora você tem um lar. Toque novamente para entrar."
+				_update_life_hud()
+				_save_game()
+				_enter_home()
+				return
 			else:
 				_enter_home()
 				return
@@ -575,7 +578,7 @@ func _update_interaction() -> void:
 		"rest":
 			interaction_button.text = "DESCANSAR"
 		"home":
-			interaction_button.text = "ENTRAR EM CASA" if home_owned else "COMPRAR CASA  -R$ 1.500"
+			interaction_button.text = "ENTRAR EM CASA" if home_owned else "COMPRAR E ENTRAR  -R$ 1.500"
 		"rent":
 			interaction_button.text = "ALUGAR QUARTO  -R$ 100"
 
