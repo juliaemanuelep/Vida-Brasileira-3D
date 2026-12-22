@@ -631,9 +631,102 @@ func _animate_walk(moving: bool, delta: float) -> void:
 func _on_joystick_changed(value: Vector2) -> void:
 	move_vector = value
 
+const UPDATE_APK_URL := "https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/download/android-latest/VidaBrasileira3D.apk"
+var update_download_manager: JavaObject
+var update_download_id: int = -1
+var update_poll_timer := 0.0
+var update_is_downloading := false
+
 func _open_update_page() -> void:
-	OS.shell_open("https://github.com/juliaemanuelep/Vida-Brasileira-3D/releases/download/android-latest/VidaBrasileira3D.apk")
-	status_label.text = "Abrindo o download da atualização. Depois, confirme a instalação do APK no Android."
+	if OS.get_name() != "Android":
+		OS.shell_open(UPDATE_APK_URL)
+		status_label.text = "O download interno está disponível na versão Android."
+		return
+	if not Engine.has_singleton("AndroidRuntime"):
+		status_label.text = "Não foi possível iniciar o serviço de atualização neste Android."
+		return
+	var android_runtime = Engine.get_singleton("AndroidRuntime")
+	var Uri = JavaClassWrapper.wrap("android.net.Uri")
+	var DownloadManager = JavaClassWrapper.wrap("android.app.DownloadManager")
+	var Request = JavaClassWrapper.wrap("android.app.DownloadManager$Request")
+	var context = android_runtime.getApplicationContext()
+	update_download_manager = context.getSystemService("download")
+	var request = Request.Request(Uri.parse(UPDATE_APK_URL))
+	request.setTitle("Vida Brasileira 3D")
+	request.setDescription("Baixando a atualização do jogo...")
+	request.setMimeType("application/vnd.android.package-archive")
+	request.setNotificationVisibility(Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+	request.setAllowedOverMetered(true)
+	request.setAllowedOverRoaming(false)
+	update_download_id = int(update_download_manager.enqueue(request))
+	update_is_downloading = true
+	update_poll_timer = 0.0
+	status_label.text = "Baixando atualização em segundo plano. Você pode continuar jogando."
+
+func _process(delta: float) -> void:
+	if not update_is_downloading or update_download_id < 0:
+		return
+	update_poll_timer += delta
+	if update_poll_timer < 1.0:
+		return
+	update_poll_timer = 0.0
+	_check_update_download()
+
+func _check_update_download() -> void:
+	if not is_instance_valid(update_download_manager):
+		update_is_downloading = false
+		status_label.text = "Não foi possível acompanhar o download."
+		return
+	var DownloadManager = JavaClassWrapper.wrap("android.app.DownloadManager")
+	var Query = JavaClassWrapper.wrap("android.app.DownloadManager$Query")
+	var query = Query.Query()
+	query.setFilterById(update_download_id)
+	var cursor = update_download_manager.query(query)
+	if cursor == null:
+		return
+	if not cursor.moveToFirst():
+		cursor.close()
+		return
+	var status_column = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+	var reason_column = cursor.getColumnIndex(DownloadManager.COLUMN_REASON)
+	var download_status = cursor.getInt(status_column)
+	var download_reason = cursor.getInt(reason_column)
+	cursor.close()
+	if download_status == DownloadManager.STATUS_SUCCESSFUL:
+		update_is_downloading = false
+		_open_downloaded_apk()
+	elif download_status == DownloadManager.STATUS_FAILED:
+		update_is_downloading = false
+		status_label.text = "Falha no download (código %d). Tente novamente." % download_reason
+	elif download_status == DownloadManager.STATUS_RUNNING:
+		status_label.text = "Baixando atualização..."
+	elif download_status == DownloadManager.STATUS_PENDING or download_status == DownloadManager.STATUS_PAUSED:
+		status_label.text = "Aguardando conexão para baixar a atualização..."
+
+func _open_downloaded_apk() -> void:
+	var android_runtime = Engine.get_singleton("AndroidRuntime")
+	var DownloadManager = JavaClassWrapper.wrap("android.app.DownloadManager")
+	var Intent = JavaClassWrapper.wrap("android.content.Intent")
+	var Settings = JavaClassWrapper.wrap("android.provider.Settings")
+	var Uri = JavaClassWrapper.wrap("android.net.Uri")
+	var activity = android_runtime.getActivity()
+	var package_name = activity.getPackageName()
+	if android_runtime.getApplicationContext().getPackageManager().canRequestPackageInstalls() == false:
+		var settings_intent = Intent.Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES)
+		settings_intent.setData(Uri.parse("package:" + package_name))
+		activity.startActivity(settings_intent)
+		status_label.text = "Permita instalar atualizações para este app e toque novamente em BAIXAR ATUALIZAÇÃO."
+		return
+	var apk_uri = update_download_manager.getUriForDownloadedFile(update_download_id)
+	if apk_uri == null:
+		status_label.text = "Download concluído, mas não foi possível localizar o APK."
+		return
+	var install_intent = Intent.Intent(Intent.ACTION_VIEW)
+	install_intent.setDataAndType(apk_uri, "application/vnd.android.package-archive")
+	install_intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+	install_intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+	activity.startActivity(install_intent)
+	status_label.text = "Atualização baixada. Confirme a instalação na tela do Android."
 
 func _request_jump() -> void:
 	jump_requested = true
