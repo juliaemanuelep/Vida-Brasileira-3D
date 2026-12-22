@@ -258,18 +258,21 @@ func _build_camera() -> void:
 func _build_mobile_controls() -> void:
 	var hud := CanvasLayer.new()
 	hud.name = "ControlesMobile"
+	hud.layer = 20
 	add_child(hud)
 
 	var root := Control.new()
 	root.name = "HUD"
 	hud_root = root
-	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_PASS
 	hud.add_child(root)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var joystick := Control.new()
 	joystick.name = "Joystick"
 	joystick.set_script(JOYSTICK_SCRIPT)
+	joystick.custom_minimum_size = Vector2(150.0, 150.0)
+	joystick.z_index = 30
 	joystick.anchor_left = 0.0
 	joystick.anchor_top = 1.0
 	joystick.anchor_right = 0.0
