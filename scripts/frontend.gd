@@ -185,7 +185,7 @@ func _build_shell() -> void:
 	var nav := VBoxContainer.new()
 	nav.add_theme_constant_override("separation", 8)
 	sidebar.add_child(nav)
-	var pages := [["inicio","⌂  Início"],["personagem","☺  Pessoas"],["jogo","◈  Vida"],["construcao","⌂  Casa"],["bairro","◇  Bairro"],["profissoes","✦  Carreira"],["opcoes","⚙  Opções"]]
+	var pages := [["inicio","⌂  Início"],["personagem","☺  Pessoas"],["jogo","◈  Jogo"],["construcao","⌂  Casa"],["bairro","◇  Bairro"],["opcoes","⚙  Opções"]]
 	for item in pages:
 		var b := Button.new()
 		b.text = item[1]
@@ -233,6 +233,9 @@ func _on_action(action: String) -> void:
 		"carreira": show_page("profissoes")
 		"voltar": show_page("inicio")
 		"opcoes": show_page("opcoes")
+		"vida": show_page("vida")
+		"carreira": show_page("profissoes")
+		"celular": show_page("celular")
 		_: pass
 
 func show_page(page: String) -> void:
@@ -250,6 +253,8 @@ func show_page(page: String) -> void:
 		"bairro": _page_neighborhood()
 		"profissoes": _page_careers()
 		"opcoes": _page_options()
+		"celular": _page_phone()
+		"vida": _page_life()
 
 func _illustration(kind: String, height: float) -> Control:
 	var art := SceneIllustration.new()
@@ -337,6 +342,7 @@ func _page_game() -> void:
 	right.add_child(_section_box("VELOCIDADE", "Ⅱ Pausar     ▶ Normal     ▶▶ Rápido", ACCENT))
 	right.add_child(_card("CARREIRA E HABILIDADES", "Culinária Lv. 2  ·  Tecnologia Lv. 1  ·  Criatividade Lv. 3", MINT))
 	right.add_child(_card("RELACIONAMENTOS", "Lia — Amiga  ·  Bruno — Conhecido", ROSE))
+	right.add_child(_button("▣  ABRIR CELULAR", "celular", true))
 
 func _section_box(title_text: String, body: String, accent: Color) -> PanelContainer:
 	return _card(title_text, body, accent)
@@ -378,8 +384,40 @@ func _page_neighborhood() -> void:
 	right.add_child(_button("IR AO PARQUE", "continuar"))
 	right.add_child(_button("PROCURAR OUTRA CASA", "construcao"))
 
+func _page_phone() -> void:
+	page_host.add_child(_label("DISPOSITIVO PESSOAL", 13, MINT, true))
+	page_host.add_child(_label("Celular de Alex", 27, INK, true))
+	var row := _columns()
+	var left: VBoxContainer = row[0]
+	var right: VBoxContainer = row[1]
+	var phone := PanelContainer.new()
+	phone.custom_minimum_size = Vector2(0, 420)
+	phone.add_theme_stylebox_override("panel", _style_panel(Color("#070b10"), 28))
+	var screen := VBoxContainer.new()
+	screen.add_theme_constant_override("separation", 16)
+	phone.add_child(screen)
+	screen.add_child(_label("09:41   ●  Wi-Fi  ▰", 12, MUTED))
+	screen.add_child(_label("Olá, Alex", 25, INK, true))
+	screen.add_child(_label("O que você quer consultar?", 14, MUTED))
+	screen.add_child(_button("♡  MINHA VIDA", "vida", true))
+	screen.add_child(_button("▣  CARREIRA E TRABALHO", "carreira"))
+	screen.add_child(_button("←  VOLTAR AO JOGO", "continuar"))
+	left.add_child(phone)
+	right.add_child(_card("CELULAR DO PERSONAGEM", "As opções de vida pessoal e carreira ficam disponíveis aqui, dentro do aparelho que o morador poderá consultar.", MINT))
+	right.add_child(_card("NA PRÓXIMA ETAPA", "Abertura do celular como uma interação do personagem no cenário 3D, com animação de pegar e olhar o aparelho.", ACCENT))
+
+func _page_life() -> void:
+	page_host.add_child(_label("CELULAR  /  VIDA PESSOAL", 13, MINT, true))
+	page_host.add_child(_label("Minha vida", 27, INK, true))
+	var row := _columns()
+	row[0].add_child(_card("SONHO DE VIDA", "Construir uma família e ter uma casa acolhedora.", ACCENT))
+	row[0].add_child(_card("DESEJOS ATUAIS", "Fazer uma amizade · Preparar uma refeição · Descansar", MINT))
+	row[1].add_child(_card("PERSONALIDADE", "Criativo · Sociável · Curioso", ROSE))
+	row[1].add_child(_card("RELACIONAMENTOS", "Lia — Amiga · Bruno — Conhecido", MINT))
+	page_host.add_child(_button("VOLTAR AO CELULAR", "celular"))
+
 func _page_careers() -> void:
-	page_host.add_child(_label("PROFISSÕES  /  TRABALHO E CONQUISTAS", 13, MINT, true))
+	page_host.add_child(_label("CELULAR  /  TRABALHO E CONQUISTAS", 13, MINT, true))
 	page_host.add_child(_label("Escolha seu caminho", 27, INK, true))
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -392,6 +430,7 @@ func _page_careers() -> void:
 	var row := _columns()
 	row[0].add_child(_card("DESEMPENHO NO TRABALHO", "Pontualidade · Humor · Habilidade · Relação com colegas", MINT))
 	row[1].add_child(_card("ESCOLHAS NO EXPEDIENTE", "Ajudar colega  ·  Fazer hora extra  ·  Aprender uma técnica", ACCENT))
+	page_host.add_child(_button("VOLTAR AO CELULAR", "celular"))
 
 func _career_card(name: String, ranks: String, skill: String, salary: String) -> PanelContainer:
 	var p := _card(name, ranks, ACCENT)
