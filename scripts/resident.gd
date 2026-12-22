@@ -91,28 +91,8 @@ func _install_humanoid_model() -> bool:
 	return true
 
 func _apply_resident_appearance(model: Node3D) -> void:
-	var palette := [
-		resident_color,
-		Color(0.12, 0.34, 0.52),
-		Color(0.48, 0.20, 0.16),
-		Color(0.20, 0.38, 0.24),
-		Color(0.34, 0.28, 0.48)
-	]
-	var variant := int(get_instance_id() % palette.size())
-	for node in _collect_meshes(model):
-		var mesh_node := node as MeshInstance3D
-		if mesh_node == null:
-			continue
-		if mesh_node.name == "SuperHero_Male":
-			var clothing := StandardMaterial3D.new()
-			clothing.albedo_color = palette[variant]
-			clothing.roughness = 0.86
-			mesh_node.material_override = clothing
-		elif mesh_node.name == "Face":
-			var skin := StandardMaterial3D.new()
-			skin.albedo_color = Color(0.62, 0.39, 0.27).lerp(resident_color, 0.16)
-			skin.roughness = 0.9
-			mesh_node.material_override = skin
+	# Preserve os materiais e as cores originais do modelo, inclusive detalhes do rosto.
+	# Variar discretamente a estatura para evitar moradores visualmente idênticos.
 	var height_variation := 0.94 + float((get_instance_id() / 7) % 13) / 100.0
 	model.scale = Vector3(0.88, 0.88 * height_variation, 0.88)
 
